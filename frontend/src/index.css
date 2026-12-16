@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Montserrat", system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+
+  --color-obsidian: #1A1013;
+  --color-charcoal: #2B1A20;
+  --color-charcoal-light: #3D262E;
+  --color-gold: #7E1025;
+  --color-gold-bright: #A31934;
+  --color-gold-deep: #5C0A1A;
+  --color-ivory: #FFFFFF;
+}
+
+@layer base {
+  html {
+    max-width: 100%;
+    overflow-x: clip;
+    background-color: #ffffff;
+    color: #1A1013;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+    background-color: #ffffff;
+    color: #1A1013;
+  }
+
+  #root {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  html.is-scrolling-cursor,
+  html.is-scrolling-cursor * {
+    cursor: none !important;
+  }
+}
+
+/* Luxury Burgundy Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F7F1F3;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #5C0A1A, #8C132A);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #A31934;
+}
+
+/* Subtle luxury typography helpers */
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-serif-accent {
+  font-family: var(--font-serif);
+}
+
+/* Burgundy text gradient */
+.text-gold-gradient {
+  background: linear-gradient(135deg, #A31934 0%, #7E1025 52%, #520816 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Light-on-dark champagne-burgundy gradient for dark hero headline */
+.text-hero-burgundy {
+  background: linear-gradient(135deg, #FFE4EA 0%, #E6758A 48%, #B81D3B 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Primary burgundy button sheen */
+.btn-gold {
+  background: linear-gradient(135deg, #9C1732 0%, #7E1025 55%, #5C0A1A 100%);
+  color: #ffffff;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.btn-gold:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 12px 30px -8px rgba(126, 16, 37, 0.48);
+  transform: translateY(-1px);
+}
+
+/* Halo atmospheric radial glow */
+.gold-halo-bg {
+  background: radial-gradient(circle at center, rgba(126, 16, 37, 0.14) 0%, rgba(163, 25, 52, 0.05) 42%, rgba(255, 255, 255, 0) 72%);
+}
+
+/* Luxury studio grading for gallery & service photos */
+.luxury-photo-grade {
+  filter: contrast(1.04) saturate(0.95) brightness(0.98);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s ease;
+}
+
+.group:hover .luxury-photo-grade {
+  filter: contrast(1.08) saturate(1.02) brightness(1.02);
+}

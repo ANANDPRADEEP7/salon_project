@@ -1,0 +1,24 @@
+<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="faviconBurgundy" x1="32" y1="18" x2="52" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A31934" />
+      <stop offset="55%" stop-color="#7E1025" />
+      <stop offset="100%" stop-color="#5C0A1A" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#FFFFFF" />
+  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" stroke="#7E1025" stroke-opacity="0.35" />
+  <!-- Left interlocking G curve in espresso charcoal -->
+  <path
+    d="M29 19 C17.5 19 11 25.5 11 33 C11 40.5 17.5 46 29 46 L42.5 46 L35 37 L25 37 L25 32 L38 32 L42.5 36.5"
+    stroke="#1A1013"
+    stroke-width="4.4"
+    stroke-linecap="square"
+    stroke-linejoin="miter"
+  />
+  <!-- Right interlocking M in rich burgundy -->
+  <path
+    d="M32 30 L32 18 L41 25.5 L50 18 L50 45 L45 40.5 L45 27.5 L41 31 L37 27.5 L37 30 Z"
+    fill="url(#faviconBurgundy)"
+  />
+</svg>

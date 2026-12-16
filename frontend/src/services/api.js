@@ -1,0 +1,80 @@
+import axios from 'axios';
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8001/api';
+
+const api = axios.create({
+  baseURL: API_BASE_URL,
+  headers: {
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+  },
+  timeout: 15000,
+});
+
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('refinery_admin_token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401 && window.location.pathname.startsWith('/admin')) {
+      localStorage.removeItem('refinery_admin_token');
+      localStorage.removeItem('refinery_admin_user');
+    }
+    return Promise.reject(error);
+  }
+);
+
+export const publicApi = {
+  getHealth: () => api.get('/health'),
+  getServices: () => api.get('/services'),
+  getBarbers: () => api.get('/barbers'),
+  getGallery: () => api.get('/gallery'),
+  getTestimonials: () => api.get('/testimonials'),
+  getAvailability: (barberId, date) =>
+    api.get('/appointments/availability', { params: { barber_id: barberId, date } }),
+  createAppointment: (payload) => api.post('/appointments', payload),
+  sendContactMessage: (payload) => api.post('/contact', payload),
+};
+
+export const adminApi = {
+  login: (payload) => api.post('/admin/login', payload),
+  me: () => api.get('/admin/me'),
+  logout: () => api.post('/admin/logout'),
+  getOverview: () => api.get('/admin/overview'),
+  updateSettings: (payload) => api.patch('/admin/settings', payload),
+  approvePendingAppointments: () => api.post('/admin/appointments/approve-pending'),
+
+  getServices: () => api.get('/admin/services'),
+  createService: (payload) => api.post('/admin/services', payload),
+  updateService: (id, payload) => api.put(`/admin/services/${id}`, payload),
+  deleteService: (id) => api.delete(`/admin/services/${id}`),
+
+  getBarbers: () => api.get('/admin/barbers'),
+  createBarber: (payload) => api.post('/admin/barbers', payload),
+  updateBarber: (id, payload) => api.put(`/admin/barbers/${id}`, payload),
+  deleteBarber: (id) => api.delete(`/admin/barbers/${id}`),
+
+  getAppointments: (status) =>
+    api.get('/admin/appointments', { params: status ? { status } : {} }),
+  updateAppointmentStatus: (id, status) =>
+    api.patch(`/admin/appointments/${id}/status`, { status }),
+  deleteAppointment: (id) => api.delete(`/admin/appointments/${id}`),
+
+  getGallery: () => api.get('/admin/gallery'),
+  createGalleryImage: (payload) => api.post('/admin/gallery', payload),
+  updateGalleryImage: (id, payload) => api.put(`/admin/gallery/${id}`, payload),
+  deleteGalleryImage: (id) => api.delete(`/admin/gallery/${id}`),
+
+  getMessages: () => api.get('/admin/messages'),
+  updateMessageStatus: (id, status) =>
+    api.patch(`/admin/messages/${id}/status`, { status }),
+  deleteMessage: (id) => api.delete(`/admin/messages/${id}`),
+};
+
+export default api;

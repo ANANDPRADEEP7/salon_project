@@ -1,0 +1,55 @@
+<?php
+
+use App\Http\Controllers\Api\AdminAuthController;
+use App\Http\Controllers\Api\AdminController;
+use App\Http\Controllers\Api\AppointmentController;
+use App\Http\Controllers\Api\ContactMessageController;
+use App\Http\Controllers\Api\PublicContentController;
+use Illuminate\Support\Facades\Route;
+
+// Public API
+Route::get('/health', [PublicContentController::class, 'health']);
+Route::get('/services', [PublicContentController::class, 'services']);
+Route::get('/barbers', [PublicContentController::class, 'barbers']);
+Route::get('/gallery', [PublicContentController::class, 'gallery']);
+Route::get('/testimonials', [PublicContentController::class, 'testimonials']);
+
+Route::get('/appointments/availability', [AppointmentController::class, 'availability']);
+Route::post('/appointments', [AppointmentController::class, 'store']);
+Route::post('/contact', [ContactMessageController::class, 'store']);
+
+// Admin Auth
+Route::post('/admin/login', [AdminAuthController::class, 'login']);
+
+// Protected Admin Dashboard API
+Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
+    Route::get('/me', [AdminAuthController::class, 'me']);
+    Route::post('/logout', [AdminAuthController::class, 'logout']);
+
+    Route::get('/overview', [AdminController::class, 'overview']);
+    Route::patch('/settings', [AdminController::class, 'updateSettings']);
+
+    Route::get('/services', [AdminController::class, 'services']);
+    Route::post('/services', [AdminController::class, 'storeService']);
+    Route::put('/services/{service}', [AdminController::class, 'updateService']);
+    Route::delete('/services/{service}', [AdminController::class, 'deleteService']);
+
+    Route::get('/barbers', [AdminController::class, 'barbers']);
+    Route::post('/barbers', [AdminController::class, 'storeBarber']);
+    Route::put('/barbers/{barber}', [AdminController::class, 'updateBarber']);
+    Route::delete('/barbers/{barber}', [AdminController::class, 'deleteBarber']);
+
+    Route::get('/appointments', [AdminController::class, 'appointments']);
+    Route::post('/appointments/approve-pending', [AdminController::class, 'approvePendingAppointments']);
+    Route::patch('/appointments/{appointment}/status', [AdminController::class, 'updateAppointmentStatus']);
+    Route::delete('/appointments/{appointment}', [AdminController::class, 'deleteAppointment']);
+
+    Route::get('/gallery', [AdminController::class, 'gallery']);
+    Route::post('/gallery', [AdminController::class, 'storeGalleryImage']);
+    Route::put('/gallery/{galleryImage}', [AdminController::class, 'updateGalleryImage']);
+    Route::delete('/gallery/{galleryImage}', [AdminController::class, 'deleteGalleryImage']);
+
+    Route::get('/messages', [AdminController::class, 'messages']);
+    Route::patch('/messages/{contactMessage}/status', [AdminController::class, 'updateMessageStatus']);
+    Route::delete('/messages/{contactMessage}', [AdminController::class, 'deleteMessage']);
+});

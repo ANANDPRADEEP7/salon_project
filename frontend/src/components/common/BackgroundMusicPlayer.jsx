@@ -189,7 +189,7 @@ export default function BackgroundMusicPlayer() {
       />
 
       <div
-        className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-40 flex items-center gap-2 sm:bottom-6 sm:left-6"
+        className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 z-40 flex items-center sm:bottom-5 sm:left-5"
         role="region"
         aria-label="Background music controls"
       >
@@ -197,24 +197,24 @@ export default function BackgroundMusicPlayer() {
           <button
             type="button"
             onClick={handleEnableSound}
-            className="btn-glass inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold uppercase tracking-[0.16em] shadow-lg transition-all"
+            className="btn-glass inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] shadow-md transition-all"
           >
-            <Volume2 className="h-4 w-4 text-[#7E1025] animate-pulse" />
-            <span>Enable Sound</span>
+            <Volume2 className="h-3 w-3 text-[#7E1025] animate-pulse" />
+            <span>Sound</span>
           </button>
         ) : (
-          <div className="glass-surface flex items-center gap-1 rounded-full p-1.5 shadow-[0_12px_34px_-12px_rgba(126,16,37,0.3)] transition-all duration-300">
+          <div className="glass-surface flex items-center gap-1 rounded-full p-1 shadow-[0_8px_24px_-10px_rgba(126,16,37,0.28)] transition-all duration-300">
             {/* Music ON/OFF Indicator Toggle */}
             <button
               type="button"
               onClick={handleTogglePower}
               title={enabled && isPlaying ? 'Turn Music Off' : 'Turn Music On'}
               aria-label={enabled && isPlaying ? 'Turn Music Off' : 'Turn Music On'}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[11px] font-bold uppercase tracking-[0.14em] transition-all ${
+              className={`inline-flex h-7 items-center gap-1 rounded-full px-2 text-[10px] font-bold uppercase tracking-[0.12em] transition-all ${
                 enabled && isPlaying ? 'btn-gold' : 'btn-glass'
               }`}
             >
-              <Music className={`h-3.5 w-3.5 ${enabled && isPlaying ? 'animate-pulse' : ''}`} />
+              <Music className={`h-3 w-3 ${enabled && isPlaying ? 'animate-pulse' : ''}`} />
               <span className="hidden sm:inline">{enabled && isPlaying ? 'On' : 'Off'}</span>
             </button>
 
@@ -224,9 +224,9 @@ export default function BackgroundMusicPlayer() {
               onClick={handleTogglePlayPause}
               title={isPlaying ? 'Pause Music' : 'Play Music'}
               aria-label={isPlaying ? 'Pause Music' : 'Play Music'}
-              className="btn-glass flex h-9 w-9 items-center justify-center rounded-full"
+              className="btn-glass flex h-7 w-7 items-center justify-center rounded-full"
             >
-              {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 translate-x-[0.5px]" />}
+              {isPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3 translate-x-[0.5px]" />}
             </button>
 
             {/* Mute / Unmute */}
@@ -235,9 +235,9 @@ export default function BackgroundMusicPlayer() {
               onClick={handleToggleMute}
               title={muted ? 'Unmute Music' : 'Mute Music'}
               aria-label={muted ? 'Unmute Music' : 'Mute Music'}
-              className="btn-glass flex h-9 w-9 items-center justify-center rounded-full"
+              className="btn-glass flex h-7 w-7 items-center justify-center rounded-full"
             >
-              {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+              {muted ? <VolumeX className="h-3 w-3" /> : <Volume2 className="h-3 w-3" />}
             </button>
           </div>
         )}

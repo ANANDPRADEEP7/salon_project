@@ -233,7 +233,7 @@ export default function AdminDashboardPage() {
   return (
     <div className="min-h-screen bg-[#FAF7F8] text-[#1A1013]">
       {/* Top Admin Header */}
-      <header className="sticky top-0 z-30 border-b border-[#7E1025]/20 bg-white/95 backdrop-blur-xl">
+      <header className="glass-header sticky top-0 z-30 border-x-0 border-t-0">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <BrandCrest className="h-9 w-9" />
@@ -250,7 +250,7 @@ export default function AdminDashboardPage() {
           <div className="flex items-center gap-3">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#7E1025]/20 px-4 py-2 text-xs font-semibold uppercase tracking-[0.15em] text-[#1A1013] hover:border-[#7E1025] hover:text-[#7E1025]"
+              className="btn-glass inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.15em]"
             >
               View Live Site
               <ExternalLink className="h-3.5 w-3.5" />
@@ -258,7 +258,7 @@ export default function AdminDashboardPage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-full border border-red-500/35 bg-[#FDF5F7] px-4 py-2 text-xs font-semibold uppercase tracking-[0.15em] text-[#7E1025] hover:bg-[#7E1025] hover:text-white"
+              className="btn-glass inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.15em]"
             >
               <LogOut className="h-3.5 w-3.5" />
               Logout
@@ -278,8 +278,8 @@ export default function AdminDashboardPage() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] transition-all ${
                   active
-                    ? 'bg-[#7E1025] text-white'
-                    : 'border border-[#7E1025]/15 bg-[#FAF7F8] text-[#5B4B50] hover:border-[#7E1025]/40 hover:text-[#7E1025]'
+                    ? 'btn-gold'
+                    : 'btn-glass'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -292,7 +292,7 @@ export default function AdminDashboardPage() {
 
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed bottom-6 right-6 z-50 rounded-2xl border border-[#7E1025]/50 bg-white px-5 py-3 text-sm font-medium text-[#7E1025] shadow-2xl">
+        <div className="glass-modal fixed bottom-6 right-6 z-50 rounded-2xl px-5 py-3 text-sm font-medium text-[#7E1025]">
           {toast}
         </div>
       )}

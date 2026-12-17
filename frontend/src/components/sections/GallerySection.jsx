@@ -65,8 +65,8 @@ export default function GallerySection({ images = [], loading }) {
                   }}
                   className={`rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] transition-all ${
                     selectedCategory === cat
-                      ? 'bg-[#7E1025] text-white shadow-md shadow-[#7E1025]/25'
-                      : 'border border-[#7E1025]/20 bg-white text-[#5B4B50] hover:border-[#7E1025] hover:text-[#7E1025]'
+                      ? 'btn-gold'
+                      : 'btn-glass'
                   }`}
                 >
                   {cat}
@@ -89,7 +89,7 @@ export default function GallerySection({ images = [], loading }) {
                 key={item.id}
                 type="button"
                 onClick={() => setLightboxIndex(idx)}
-                className="gal-reveal group relative aspect-[4/5] w-full overflow-hidden rounded-3xl border border-[#7E1025]/15 bg-white text-left shadow-[0_14px_38px_-22px_rgba(126,16,37,0.18)] transition-all duration-500 hover:-translate-y-1 hover:border-[#7E1025]/50 focus:outline-none"
+                className="gal-reveal glass-card group relative aspect-[4/5] w-full overflow-hidden rounded-3xl text-left hover:-translate-y-1 focus:outline-none"
               >
                 <img
                   src={item.image_url}
@@ -99,7 +99,7 @@ export default function GallerySection({ images = [], loading }) {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#24060D]/90 via-[#24060D]/25 to-transparent opacity-85 transition-opacity group-hover:opacity-95" />
 
-                <div className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-white/35 bg-white/95 text-[#7E1025] opacity-0 shadow-md backdrop-blur-md transition-all duration-300 group-hover:opacity-100">
+                <div className="glass-surface absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full text-[#7E1025] opacity-0 transition-all duration-300 group-hover:opacity-100">
                   <Maximize2 className="h-4 w-4" />
                 </div>
 
@@ -127,13 +127,13 @@ export default function GallerySection({ images = [], loading }) {
           onClick={() => setLightboxIndex(null)}
         >
           <div
-            className="relative w-full max-w-4xl overflow-hidden rounded-3xl border border-[#7E1025]/35 bg-white shadow-2xl"
+            className="glass-modal relative w-full max-w-4xl overflow-hidden rounded-3xl"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setLightboxIndex(null)}
-              className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-[#7E1025]/25 bg-white/95 text-[#7E1025] shadow-md transition-colors hover:bg-[#7E1025] hover:text-white"
+              className="btn-glass absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full"
               aria-label="Close image preview"
             >
               <X className="h-5 w-5" />

@@ -44,7 +44,7 @@ export default function AdminLoginPage() {
     <div className="relative flex min-h-screen items-center justify-center bg-[#FAF7F8] px-4 py-12 text-[#1A1013]">
       <div className="pointer-events-none absolute inset-0 gold-halo-bg opacity-80" />
 
-      <div className="relative z-10 w-full max-w-md rounded-3xl border border-[#7E1025]/20 bg-white p-8 shadow-[0_24px_60px_-24px_rgba(126,16,37,0.22)]">
+      <div className="glass-panel relative z-10 w-full max-w-md rounded-3xl p-8">
         <Link
           to="/"
           className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#5B4B50] transition-colors hover:text-[#7E1025]"
@@ -82,7 +82,7 @@ export default function AdminLoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@maraasmen.com"
-                className="w-full rounded-xl border border-[#7E1025]/20 bg-[#FAF7F8] py-3.5 pl-11 pr-4 text-sm text-[#1A1013] placeholder:text-[#9E8B91] outline-none focus:border-[#7E1025] focus:bg-white"
+                className="glass-input w-full rounded-xl py-3.5 pl-11 pr-4 text-sm text-[#1A1013] placeholder:text-[#9E8B91] outline-none"
               />
             </div>
           </div>
@@ -99,7 +99,7 @@ export default function AdminLoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full rounded-xl border border-[#7E1025]/20 bg-[#FAF7F8] py-3.5 pl-11 pr-4 text-sm text-[#1A1013] placeholder:text-[#9E8B91] outline-none focus:border-[#7E1025] focus:bg-white"
+                className="glass-input w-full rounded-xl py-3.5 pl-11 pr-4 text-sm text-[#1A1013] placeholder:text-[#9E8B91] outline-none"
               />
             </div>
           </div>

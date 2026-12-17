@@ -44,7 +44,7 @@ export default function AboutSection() {
                 className="aspect-[4/5] max-h-[560px] w-full object-cover object-top"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#23060E]/85 via-transparent to-transparent" />
-              <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-4 rounded-2xl border border-white/20 bg-white/95 p-4 shadow-lg backdrop-blur-md sm:bottom-6 sm:left-6 sm:right-6 sm:p-5">
+              <div className="glass-surface absolute bottom-5 left-5 right-5 flex items-end justify-between gap-4 rounded-2xl p-4 sm:bottom-6 sm:left-6 sm:right-6 sm:p-5">
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-[#7E1025]">
                     {BRAND.name} {BRAND.subName}
@@ -77,9 +77,9 @@ export default function AboutSection() {
                 return (
                   <div
                     key={item.title}
-                    className="reveal-up flex items-start gap-4 rounded-2xl border border-[#7E1025]/15 bg-[#FAF7F8] p-5 transition-all duration-300 hover:border-[#7E1025]/45 hover:bg-white hover:shadow-md"
+                    className="reveal-up glass-card flex items-start gap-4 rounded-2xl p-5"
                   >
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#7E1025]/25 bg-[#7E1025]/10 text-[#7E1025]">
+                    <div className="glass-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[#7E1025]">
                       <Icon className="h-5 w-5" />
                     </div>
                     <div>

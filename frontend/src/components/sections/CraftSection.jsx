@@ -71,7 +71,7 @@ export default function CraftSection() {
               Every detail matters. Our expert barbers combine precision, creativity and experience to create your signature look.
             </p>
 
-            <div className="craft-reveal mt-8 space-y-4 border-l-2 border-[#7E1025]/45 pl-5">
+            <div className="craft-reveal glass-panel mt-8 space-y-4 rounded-2xl border-l-4 border-l-[#7E1025] p-5">
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-[0.22em] text-[#7E1025]">
                   Hand-Honed Japanese Cobalt Steel

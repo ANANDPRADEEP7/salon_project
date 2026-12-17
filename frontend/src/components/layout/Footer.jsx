@@ -118,7 +118,7 @@ export default function Footer({ services = [], gallery = [] }) {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Instagram"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#7E1025]/20 bg-white text-[#7E1025] transition-colors hover:border-[#7E1025] hover:bg-[#7E1025] hover:text-white"
+                className="btn-glass flex h-10 w-10 items-center justify-center rounded-full"
               >
                 <InstagramIcon className="h-4 w-4" />
               </a>
@@ -127,7 +127,7 @@ export default function Footer({ services = [], gallery = [] }) {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="X / Twitter"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#7E1025]/20 bg-white text-[#7E1025] transition-colors hover:border-[#7E1025] hover:bg-[#7E1025] hover:text-white"
+                className="btn-glass flex h-10 w-10 items-center justify-center rounded-full"
               >
                 <XIcon className="h-4 w-4" />
               </a>

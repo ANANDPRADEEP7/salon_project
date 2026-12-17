@@ -39,7 +39,7 @@ export default function TestimonialsSection({ testimonials = [], loading }) {
             {testimonials.map((item) => (
               <article
                 key={item.id}
-                className="test-reveal relative flex flex-col justify-between rounded-3xl border border-[#7E1025]/15 bg-white p-7 shadow-[0_14px_38px_-22px_rgba(126,16,37,0.16)] transition-all duration-300 hover:-translate-y-1 hover:border-[#7E1025]/45"
+                className="test-reveal glass-card relative flex flex-col justify-between rounded-3xl p-7 hover:-translate-y-1"
               >
                 <div>
                   <div className="flex items-center justify-between">
@@ -95,7 +95,7 @@ export default function TestimonialsSection({ testimonials = [], loading }) {
               <button
                 type="button"
                 onClick={scrollToBooking}
-                className="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-xs font-bold uppercase tracking-[0.18em] text-[#7E1025] shadow-lg transition-all hover:-translate-y-0.5 hover:bg-[#FAF7F8]"
+                className="btn-glass mt-8 inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-xs font-bold uppercase tracking-[0.18em]"
               >
                 Book Appointment
                 <ArrowUpRight className="h-4 w-4" />

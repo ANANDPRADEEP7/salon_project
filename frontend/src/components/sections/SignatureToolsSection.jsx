@@ -96,9 +96,9 @@ export default function SignatureToolsSection() {
                 return (
                   <div
                     key={pillar.title}
-                    className="sig-reveal group rounded-2xl border border-[#7E1025]/15 bg-[#FAF7F8] p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#7E1025]/45 hover:bg-white hover:shadow-[0_18px_40px_-20px_rgba(126,16,37,0.22)]"
+                    className="sig-reveal glass-card group rounded-2xl p-5 hover:-translate-y-1"
                   >
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#7E1025]/25 bg-[#7E1025]/10 text-[#7E1025]">
+                    <div className="glass-icon flex h-10 w-10 items-center justify-center rounded-xl text-[#7E1025]">
                       <Icon className="h-5 w-5" />
                     </div>
                     <h3 className="mt-4 font-display text-xs font-extrabold uppercase tracking-[0.18em] text-[#1A1013]">

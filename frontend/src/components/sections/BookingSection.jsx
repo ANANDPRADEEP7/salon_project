@@ -206,7 +206,7 @@ export default function BookingSection({
 
         <div className="mt-14 grid gap-8 lg:grid-cols-12">
           {/* Booking Form */}
-          <div className="book-reveal min-w-0 rounded-3xl border border-[#7E1025]/20 bg-[#FAF7F8] p-5 shadow-[0_20px_50px_-24px_rgba(126,16,37,0.16)] sm:p-9 lg:col-span-8">
+          <div className="book-reveal glass-panel min-w-0 rounded-3xl p-5 sm:p-9 lg:col-span-8">
             {confirmedBooking ? (
               <div className="py-6 text-center">
                 <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-[#7E1025]/35 bg-[#7E1025]/10 text-[#7E1025]">
@@ -279,7 +279,7 @@ export default function BookingSection({
                     id="booking-service"
                     value={activeServiceId}
                     onChange={(e) => onSelectServiceId(e.target.value)}
-                    className="w-full rounded-xl border border-[#7E1025]/20 bg-white px-4 py-3.5 text-base text-[#1A1013] outline-none transition-colors focus:border-[#7E1025] sm:text-sm"
+                    className="glass-input w-full rounded-xl px-4 py-3.5 text-base text-[#1A1013] outline-none sm:text-sm"
                   >
                     {services.map((svc) => (
                       <option key={svc.id} value={svc.id}>
@@ -308,7 +308,7 @@ export default function BookingSection({
                       min={getTodayDateString()}
                       value={date}
                       onChange={(e) => setDate(e.target.value)}
-                      className="w-full min-w-0 max-w-full rounded-xl border border-[#7E1025]/20 bg-white py-3.5 pl-11 pr-4 text-base text-[#1A1013] outline-none transition-colors focus:border-[#7E1025] sm:text-sm"
+                      className="glass-input w-full min-w-0 max-w-full rounded-xl py-3.5 pl-11 pr-4 text-base text-[#1A1013] outline-none sm:text-sm"
                     />
                   </div>
                   {fieldErrors.appointment_date && (
@@ -347,12 +347,12 @@ export default function BookingSection({
                               setSelectedTime(slot.time);
                               setFieldErrors((p) => ({ ...p, appointment_time: undefined }));
                             }}
-                            className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition-all ${
+                            className={`rounded-xl px-3 py-2.5 text-xs font-semibold transition-all ${
                               !slot.available
-                                ? 'cursor-not-allowed border-[#7E1025]/10 bg-[#F4ECEF] text-[#9E8B91] line-through'
+                                ? 'cursor-not-allowed border border-[#7E1025]/10 bg-[#F4ECEF]/70 text-[#9E8B91] line-through'
                                 : active
-                                  ? 'border-[#7E1025] bg-[#7E1025] text-white shadow-md shadow-[#7E1025]/25'
-                                  : 'border-[#7E1025]/20 bg-white text-[#1A1013] hover:border-[#7E1025] hover:text-[#7E1025]'
+                                  ? 'btn-gold'
+                                  : 'btn-glass'
                             }`}
                           >
                             {slot.label}
@@ -381,7 +381,7 @@ export default function BookingSection({
                       placeholder="Full Name"
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
-                      className="w-full rounded-xl border border-[#7E1025]/20 bg-white px-4 py-3 text-sm text-[#1A1013] placeholder:text-[#9E8B91] outline-none focus:border-[#7E1025]"
+                      className="glass-input w-full rounded-xl px-4 py-3 text-sm text-[#1A1013] placeholder:text-[#9E8B91] outline-none"
                     />
                     {fieldErrors.customer_name && (
                       <p className="mt-1 text-xs text-[#A31934]">{fieldErrors.customer_name}</p>
@@ -422,7 +422,7 @@ export default function BookingSection({
                           }));
                         }
                       }}
-                      className="w-full rounded-xl border border-[#7E1025]/20 bg-white px-4 py-3 text-sm text-[#1A1013] placeholder:text-[#9E8B91] outline-none focus:border-[#7E1025]"
+                      className="glass-input w-full rounded-xl px-4 py-3 text-sm text-[#1A1013] placeholder:text-[#9E8B91] outline-none"
                     />
                     {fieldErrors.customer_phone && (
                       <p className="mt-1 text-xs text-[#A31934]">{fieldErrors.customer_phone}</p>
@@ -466,7 +466,7 @@ export default function BookingSection({
           </div>
 
           {/* Live Summary Card */}
-          <aside className="book-reveal min-w-0 flex flex-col justify-between rounded-3xl border border-[#7E1025]/20 bg-[#FAF7F8] p-6 shadow-[0_20px_50px_-24px_rgba(126,16,37,0.16)] sm:p-7 lg:col-span-4">
+          <aside className="book-reveal glass-panel min-w-0 flex flex-col justify-between rounded-3xl p-6 sm:p-7 lg:col-span-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.28em] text-[#7E1025]">
                 Reservation Summary
@@ -477,7 +477,7 @@ export default function BookingSection({
 
               <div className="mt-7 space-y-5 border-t border-[#7E1025]/15 pt-6">
                 <div className="flex items-start gap-3.5">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#7E1025]/25 bg-[#7E1025]/10 text-[#7E1025]">
+                  <div className="glass-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#7E1025]">
                     <Scissors className="h-4 w-4" />
                   </div>
                   <div>
@@ -494,7 +494,7 @@ export default function BookingSection({
                 </div>
 
                 <div className="flex items-start gap-3.5">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#7E1025]/25 bg-[#7E1025]/10 text-[#7E1025]">
+                  <div className="glass-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#7E1025]">
                     <Clock className="h-4 w-4" />
                   </div>
                   <div>
@@ -507,7 +507,7 @@ export default function BookingSection({
               </div>
             </div>
 
-            <div className="mt-8 rounded-2xl border border-[#7E1025]/20 bg-white p-5">
+            <div className="glass-surface mt-8 rounded-2xl p-5">
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7E1025]">
                 No Prepayment Required
               </p>
@@ -529,13 +529,13 @@ export default function BookingSection({
           aria-labelledby="booking-success-title"
         >
           <div
-            className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl border border-[#7E1025]/35 bg-white p-6 text-center shadow-[0_24px_80px_rgba(126,16,37,0.3)] sm:p-8"
+            className="glass-modal relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl p-6 text-center sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setShowSuccessPopup(false)}
-              className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-[#7E1025]/20 bg-[#FAF7F8] text-[#7E1025] transition-colors hover:bg-[#7E1025] hover:text-white"
+              className="btn-glass absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full"
               aria-label="Close booking confirmation popup"
             >
               <X className="h-4 w-4" />
@@ -601,7 +601,7 @@ export default function BookingSection({
                   setShowSuccessPopup(false);
                   setConfirmedBooking(null);
                 }}
-                className="w-full rounded-full border border-[#7E1025]/25 bg-white py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#7E1025] hover:bg-[#FAF7F8]"
+                className="btn-glass w-full rounded-full py-3 text-xs font-semibold uppercase tracking-[0.16em]"
               >
                 Book Another
               </button>

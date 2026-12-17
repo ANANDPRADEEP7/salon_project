@@ -28,10 +28,10 @@ export default function ContactSection() {
         <div className="mt-14 grid items-stretch gap-8 lg:grid-cols-12">
           {/* Left Column: Salon Info */}
           <div className="contact-reveal min-w-0 lg:col-span-5">
-            <div className="flex h-full flex-col justify-between rounded-3xl border border-[#7E1025]/15 bg-[#FAF7F8] p-7">
+            <div className="glass-panel flex h-full flex-col justify-between rounded-3xl p-7">
               <div className="space-y-5">
                 <div className="flex items-start gap-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#7E1025]/25 bg-[#7E1025]/10 text-[#7E1025]">
+                  <div className="glass-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#7E1025]">
                     <MapPin className="h-4 w-4" />
                   </div>
                   <div>
@@ -51,7 +51,7 @@ export default function ContactSection() {
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#7E1025]/25 bg-[#7E1025]/10 text-[#7E1025]">
+                  <div className="glass-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#7E1025]">
                     <Phone className="h-4 w-4" />
                   </div>
                   <div>
@@ -63,7 +63,7 @@ export default function ContactSection() {
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#7E1025]/25 bg-[#7E1025]/10 text-[#7E1025]">
+                  <div className="glass-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#7E1025]">
                     <Mail className="h-4 w-4" />
                   </div>
                   <div>
@@ -75,7 +75,7 @@ export default function ContactSection() {
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#7E1025]/25 bg-[#7E1025]/10 text-[#7E1025]">
+                  <div className="glass-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#7E1025]">
                     <Clock className="h-4 w-4" />
                   </div>
                   <div className="w-full">
@@ -99,7 +99,7 @@ export default function ContactSection() {
                   href={BRAND.socials.instagram}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-[#7E1025]/20 bg-white px-4 py-2 text-xs font-medium text-[#1A1013] transition-colors hover:border-[#7E1025] hover:bg-[#7E1025] hover:text-white"
+                  className="btn-glass inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold"
                 >
                   <InstagramIcon className="h-3.5 w-3.5" />
                   Instagram
@@ -108,7 +108,7 @@ export default function ContactSection() {
                   href={BRAND.socials.twitter}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-[#7E1025]/20 bg-white px-4 py-2 text-xs font-medium text-[#1A1013] transition-colors hover:border-[#7E1025] hover:bg-[#7E1025] hover:text-white"
+                  className="btn-glass inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold"
                 >
                   <XIcon className="h-3.5 w-3.5" />
                   X / Twitter
@@ -124,7 +124,7 @@ export default function ContactSection() {
               target="_blank"
               rel="noreferrer"
               aria-label={`Open ${BRAND.name} location in Google Maps`}
-              className="group flex h-full flex-col overflow-hidden rounded-3xl border border-[#7E1025]/20 bg-[#FAF7F8] shadow-[0_20px_50px_-24px_rgba(126,16,37,0.16)] transition-colors hover:border-[#7E1025]/60"
+              className="glass-panel group flex h-full flex-col overflow-hidden rounded-3xl transition-colors hover:border-[#7E1025]/55"
             >
               <div className="relative flex-1 min-h-[300px] sm:min-h-[380px]">
                 <iframe

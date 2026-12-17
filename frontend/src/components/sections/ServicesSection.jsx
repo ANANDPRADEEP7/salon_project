@@ -2,6 +2,13 @@ import { ArrowUpRight, Clock, Sparkles } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
 
+const FACIAL_CLEANUP_IMAGE_URL = '/images/services/facial-cleanup.png';
+
+const serviceImageUrl = (service) =>
+  ['facial', 'cleanup'].includes(String(service.name || '').trim().toLowerCase())
+    ? FACIAL_CLEANUP_IMAGE_URL
+    : service.image_url;
+
 export default function ServicesSection({ services = [], loading, error, onRetry, onBookService }) {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const sectionRef = useRef(null);
@@ -112,11 +119,11 @@ export default function ServicesSection({ services = [], loading, error, onRetry
                   {categoryServices.map((service) => (
                     <article
                       key={service.id}
-                      className="svc-reveal group flex flex-col overflow-hidden rounded-3xl border border-[#7E1025]/15 bg-white shadow-[0_14px_38px_-22px_rgba(126,16,37,0.18)] transition-all duration-500 hover:-translate-y-1.5 hover:border-[#7E1025]/45 hover:shadow-[0_24px_60px_-20px_rgba(126,16,37,0.28)]"
+                      className="svc-reveal glass-card group flex flex-col overflow-hidden rounded-3xl hover:-translate-y-1.5"
                     >
                       <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F5EFF1]">
                         <img
-                          src={service.image_url}
+                          src={serviceImageUrl(service)}
                           alt={service.name}
                           loading="lazy"
                           className="h-full w-full object-cover object-center luxury-photo-grade group-hover:scale-105"
@@ -124,18 +131,18 @@ export default function ServicesSection({ services = [], loading, error, onRetry
                         <div className="absolute inset-0 bg-gradient-to-t from-[#24070F]/75 via-transparent to-transparent" />
 
                         <div className="absolute left-4 top-4 flex items-center gap-2">
-                          <span className="rounded-full border border-white/30 bg-white/95 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#7E1025] shadow-sm backdrop-blur-md">
+                          <span className="glass-surface rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#7E1025]">
                             {service.category || 'Grooming'}
                           </span>
                           {service.is_featured && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#7E1025] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white shadow-sm">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#7E1025]/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white shadow-sm backdrop-blur-md">
                               <Sparkles className="h-3 w-3" />
                               Signature
                             </span>
                           )}
                         </div>
 
-                        <div className="absolute bottom-4 right-4 rounded-2xl border border-[#7E1025]/25 bg-white/95 px-3.5 py-1.5 shadow-md backdrop-blur-md">
+                        <div className="glass-surface absolute bottom-4 right-4 rounded-2xl px-3.5 py-1.5">
                           <span className="font-display text-lg font-extrabold text-[#7E1025]">
                             ₹{Number(service.price).toFixed(0)}
                           </span>

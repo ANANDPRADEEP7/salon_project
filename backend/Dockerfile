@@ -5,7 +5,7 @@ RUN apt-get update && apt-get install -y \
     git unzip curl libicu-dev libzip-dev libpq-dev libonig-dev \
     libpng-dev libjpeg-dev libfreetype6-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install pdo_mysql pdo_pgsql mbstring bcmath exif gd intl zip opcache \
+    && docker-php-ext-install pdo_mysql pdo_pgsql mbstring bcmath exif gd intl zip \
     && a2enmod rewrite \
     && rm -rf /var/lib/apt/lists/*
 

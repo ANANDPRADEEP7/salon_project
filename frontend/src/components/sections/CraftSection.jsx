@@ -61,7 +61,7 @@ export default function CraftSection() {
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left Narrative */}
           <div className="min-w-0 lg:col-span-5">
-            <p className="craft-reveal text-xs font-bold uppercase tracking-[0.34em] text-[#7E1025]">
+            <p className="craft-reveal font-courgette text-base text-[#7E1025] sm:text-lg">
               The Craft
             </p>
             <h2 className="craft-reveal font-heading mt-3 text-4xl font-bold uppercase leading-[1.04] tracking-[-0.01em] text-[#1A1013] sm:text-6xl">

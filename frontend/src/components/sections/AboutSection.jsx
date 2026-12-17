@@ -49,7 +49,7 @@ export default function AboutSection() {
                   <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-[#7E1025]">
                     {BRAND.name} {BRAND.subName}
                   </p>
-                  <p className="mt-1 font-display text-base font-bold text-[#1A1013] sm:text-lg">
+                  <p className="mt-1 font-courgette text-lg text-[#1A1013] sm:text-xl">
                     Designed for Discerning Gentlemen
                   </p>
                 </div>
@@ -60,12 +60,12 @@ export default function AboutSection() {
 
           {/* Right Brand Story */}
           <div className="min-w-0 lg:col-span-6">
-            <p className="reveal-up text-xs font-bold uppercase tracking-[0.34em] text-[#7E1025]">
+            <p className="reveal-up font-courgette text-base text-[#7E1025] sm:text-lg">
               Our Philosophy
             </p>
             <h2 className="reveal-up font-heading mt-3 text-3xl font-bold uppercase leading-[1.08] tracking-[-0.01em] text-[#1A1013] sm:text-5xl">
               MORE THAN A HAIRCUT.{' '}
-              <span className="text-gold-gradient">IT&apos;S AN EXPERIENCE.</span>
+              <span className="font-courgette text-gold-gradient normal-case tracking-normal">It&apos;s an Experience.</span>
             </h2>
             <p className="reveal-up mt-5 text-sm leading-relaxed text-[#5B4B50] sm:mt-6 sm:text-base">
               Founded as an antidote to rushed walk-in shops, {BRAND.name} blends bespoke tailoring sensibility with timeless grooming rituals. Every appointment begins with a consultation tailored to hair density, facial structure, and personal style.

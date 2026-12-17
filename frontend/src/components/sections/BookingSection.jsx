@@ -193,11 +193,11 @@ export default function BookingSection({
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="book-reveal text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.34em] text-[#7E1025]">
+          <p className="font-courgette text-base text-[#7E1025] sm:text-lg">
             Private Chair Reservation
           </p>
           <h2 className="font-heading mt-3 text-3xl font-bold uppercase tracking-[-0.01em] text-[#1A1013] sm:text-5xl">
-            BOOK YOUR <span className="text-gold-gradient">APPOINTMENT</span>
+            BOOK YOUR <span className="font-courgette text-gold-gradient normal-case tracking-normal">Appointment</span>
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-[#5B4B50] sm:text-base">
             Real-time chair availability synced directly with our studio schedule. Select your ritual, date, and preferred hour.
@@ -212,7 +212,7 @@ export default function BookingSection({
                 <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-[#7E1025]/35 bg-[#7E1025]/10 text-[#7E1025]">
                   <CheckCircle2 className="h-9 w-9" />
                 </div>
-                <p className="mt-5 text-xs font-bold uppercase tracking-[0.3em] text-[#7E1025]">
+                <p className="mt-5 font-courgette text-base text-[#7E1025] sm:text-lg">
                   Reservation Confirmed
                 </p>
                 <h3 className="mt-2 font-display text-2xl font-black uppercase text-[#1A1013] sm:text-3xl">

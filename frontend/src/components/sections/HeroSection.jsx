@@ -129,7 +129,7 @@ export default function HeroSection() {
                 </p>
               </div>
               <div className="hidden h-8 w-px bg-[#7E1025]/20 lg:block" />
-              <p className="hidden text-xs font-semibold uppercase tracking-[0.22em] text-[#7E1025] lg:block">
+              <p className="hidden font-courgette text-sm text-[#7E1025] lg:block">
                 3D Rotating Chair · Drag to Inspect
               </p>
             </div>

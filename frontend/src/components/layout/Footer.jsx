@@ -32,7 +32,7 @@ export default function Footer({ services = [], gallery = [] }) {
       <div className="border-b border-[#7E1025]/10 bg-white pt-12 pb-1">
         <div className="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-4 px-4 pb-6 sm:px-6 lg:px-8">
           <div>
-            <p className="font-serif-accent text-sm italic text-[#7E1025]">On Instagram</p>
+            <p className="font-courgette text-base text-[#7E1025] sm:text-lg">On Instagram</p>
             <a
               href={BRAND.socials.instagram}
               target="_blank"

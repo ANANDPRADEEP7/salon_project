@@ -17,7 +17,7 @@ export default function ContactSection() {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="contact-reveal text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.34em] text-[#7E1025]">
+          <p className="font-courgette text-base text-[#7E1025] sm:text-lg">
             Visit The Lounge
           </p>
           <h2 className="font-heading mt-3 text-3xl font-bold uppercase tracking-[-0.01em] text-[#1A1013] sm:text-5xl">

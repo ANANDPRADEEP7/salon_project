@@ -5,6 +5,7 @@
   --font-display: "Manrope", system-ui, sans-serif;
   --font-serif: "Cormorant Garamond", Georgia, serif;
   --font-sans: "Manrope", system-ui, sans-serif;
+  --font-script: "Courgette", "Cormorant Garamond", cursive;
 
   --color-obsidian: #1A1013;
   --color-charcoal: #2B1A20;
@@ -82,6 +83,13 @@
 
 .font-serif-accent {
   font-family: var(--font-serif);
+}
+
+.font-courgette {
+  font-family: var(--font-script);
+  font-weight: 400;
+  letter-spacing: 0.015em;
+  line-height: 1.25;
 }
 
 /* Burgundy text gradient */

@@ -38,7 +38,7 @@ export default function ServicesSection({ services = [], loading, error, onRetry
         {/* Header */}
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="svc-reveal">
-            <p className="text-xs font-bold uppercase tracking-[0.34em] text-[#7E1025]">
+            <p className="font-courgette text-base text-[#7E1025] sm:text-lg">
               Tailored Grooming Menu
             </p>
             <h2 className="font-heading mt-3 text-3xl font-bold uppercase tracking-[-0.01em] text-[#1A1013] sm:text-5xl">

@@ -20,7 +20,7 @@ export default function TestimonialsSection({ testimonials = [], loading }) {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="test-reveal text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.34em] text-[#7E1025]">
+          <p className="font-courgette text-base text-[#7E1025] sm:text-lg">
             Client Chronicles
           </p>
           <h2 className="font-heading mt-3 text-3xl font-bold uppercase tracking-[-0.01em] text-[#1A1013] sm:text-5xl">
@@ -83,11 +83,11 @@ export default function TestimonialsSection({ testimonials = [], loading }) {
 
           <div className="grid items-center gap-10 lg:grid-cols-12">
             <div className="relative z-10 min-w-0 lg:col-span-6">
-              <p className="text-xs font-bold uppercase tracking-[0.34em] text-[#FFD7DF]">
+              <p className="font-courgette text-base text-[#FFD7DF] sm:text-lg">
                 Private Membership &amp; Reservations
               </p>
               <h3 className="font-heading mt-3 text-3xl font-bold uppercase leading-[1.06] text-white sm:text-5xl">
-                YOUR NEXT LOOK <span className="text-hero-burgundy">STARTS HERE.</span>
+                YOUR NEXT LOOK <span className="font-courgette text-hero-burgundy normal-case tracking-normal">Starts Here.</span>
               </h3>
               <p className="mt-4 max-w-lg text-sm leading-relaxed text-[#F5EAED]/85 sm:text-base">
                 Leave generic walk-ins behind. Step into an atmosphere built around precision tailoring, refined rituals, and quiet confidence.

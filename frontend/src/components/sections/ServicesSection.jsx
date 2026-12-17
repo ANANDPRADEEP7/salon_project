@@ -2,13 +2,6 @@ import { ArrowUpRight, Clock, Sparkles } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
 
-const FACIAL_CLEANUP_IMAGE_URL = '/images/services/facial-cleanup.png';
-
-const serviceImageUrl = (service) =>
-  ['facial', 'cleanup'].includes(String(service.name || '').trim().toLowerCase())
-    ? FACIAL_CLEANUP_IMAGE_URL
-    : service.image_url;
-
 export default function ServicesSection({ services = [], loading, error, onRetry, onBookService }) {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const sectionRef = useRef(null);
@@ -123,7 +116,7 @@ export default function ServicesSection({ services = [], loading, error, onRetry
                     >
                       <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F5EFF1]">
                         <img
-                          src={serviceImageUrl(service)}
+                          src={service.image_url}
                           alt={service.name}
                           loading="lazy"
                           className="h-full w-full object-cover object-center luxury-photo-grade group-hover:scale-105"

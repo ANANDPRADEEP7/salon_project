@@ -2,7 +2,7 @@ FROM php:8.3-apache
 
 # Install system dependencies and PHP extensions required by Laravel 13 + MySQL/Postgres
 RUN apt-get update && apt-get install -y \
-    git unzip curl libicu-dev libzip-dev libpq-dev \
+    git unzip curl libicu-dev libzip-dev libpq-dev libonig-dev \
     libpng-dev libjpeg-dev libfreetype6-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install pdo_mysql pdo_pgsql mbstring bcmath exif gd intl zip opcache \

@@ -41,7 +41,7 @@ export default function ServicesSection({ services = [], loading, error, onRetry
             <p className="text-xs font-bold uppercase tracking-[0.34em] text-[#7E1025]">
               Tailored Grooming Menu
             </p>
-            <h2 className="mt-3 font-display text-3xl font-black uppercase tracking-tight text-[#1A1013] sm:text-5xl">
+            <h2 className="font-heading mt-3 text-3xl font-bold uppercase tracking-[-0.01em] text-[#1A1013] sm:text-5xl">
               SIGNATURE <span className="text-gold-gradient">SERVICES</span>
             </h2>
           </div>
@@ -99,7 +99,7 @@ export default function ServicesSection({ services = [], loading, error, onRetry
             {groupedServices.map(([categoryName, categoryServices]) => (
               <div key={categoryName} className="space-y-6">
                 <div className="svc-reveal flex items-center gap-4">
-                  <h3 className="font-display text-lg font-extrabold uppercase tracking-[0.26em] text-[#7E1025] sm:text-xl">
+                  <h3 className="font-heading text-xl font-bold uppercase tracking-[0.14em] text-[#7E1025] sm:text-2xl">
                     {categoryName}
                   </h3>
                   <div className="h-[1px] flex-1 bg-gradient-to-r from-[#7E1025]/40 via-[#7E1025]/15 to-transparent" />
@@ -144,7 +144,7 @@ export default function ServicesSection({ services = [], loading, error, onRetry
 
                       <div className="flex flex-1 flex-col p-6">
                         <div className="flex items-center justify-between gap-3">
-                          <h4 className="font-display text-lg font-bold uppercase tracking-wide text-[#1A1013] sm:text-xl">
+                          <h4 className="font-heading text-xl font-bold tracking-normal text-[#1A1013] sm:text-[1.35rem]">
                             {service.name}
                           </h4>
                         </div>

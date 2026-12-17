@@ -82,7 +82,7 @@ export default function SignatureToolsSection() {
             <p className="sig-reveal text-xs font-bold uppercase tracking-[0.32em] text-[#7E1025]">
               Signature Experience
             </p>
-            <h2 className="sig-reveal mt-3 font-display text-3xl font-black uppercase leading-[1.04] tracking-tight text-[#1A1013] sm:text-5xl">
+            <h2 className="sig-reveal font-heading mt-3 text-3xl font-bold uppercase leading-[1.06] tracking-[-0.01em] text-[#1A1013] sm:text-5xl">
               SIGNATURE <span className="text-gold-gradient">EXPERIENCE</span>
             </h2>
             <p className="sig-reveal mt-5 max-w-xl text-sm leading-relaxed text-[#5B4B50] sm:text-base">

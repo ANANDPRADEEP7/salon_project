@@ -63,7 +63,7 @@ export default function AboutSection() {
             <p className="reveal-up text-xs font-bold uppercase tracking-[0.34em] text-[#7E1025]">
               Our Philosophy
             </p>
-            <h2 className="reveal-up mt-3 font-display text-3xl font-black uppercase leading-[1.06] tracking-tight text-[#1A1013] sm:text-5xl">
+            <h2 className="reveal-up font-heading mt-3 text-3xl font-bold uppercase leading-[1.08] tracking-[-0.01em] text-[#1A1013] sm:text-5xl">
               MORE THAN A HAIRCUT.{' '}
               <span className="text-gold-gradient">IT&apos;S AN EXPERIENCE.</span>
             </h2>

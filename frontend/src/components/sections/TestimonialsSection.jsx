@@ -23,7 +23,7 @@ export default function TestimonialsSection({ testimonials = [], loading }) {
           <p className="text-xs font-bold uppercase tracking-[0.34em] text-[#7E1025]">
             Client Chronicles
           </p>
-          <h2 className="mt-3 font-display text-3xl font-black uppercase tracking-tight text-[#1A1013] sm:text-5xl">
+          <h2 className="font-heading mt-3 text-3xl font-bold uppercase tracking-[-0.01em] text-[#1A1013] sm:text-5xl">
             WORDS FROM <span className="text-gold-gradient">GENTLEMEN</span>
           </h2>
         </div>
@@ -86,7 +86,7 @@ export default function TestimonialsSection({ testimonials = [], loading }) {
               <p className="text-xs font-bold uppercase tracking-[0.34em] text-[#FFD7DF]">
                 Private Membership &amp; Reservations
               </p>
-              <h3 className="mt-3 font-display text-3xl font-black uppercase leading-[1.04] text-white sm:text-5xl">
+              <h3 className="font-heading mt-3 text-3xl font-bold uppercase leading-[1.06] text-white sm:text-5xl">
                 YOUR NEXT LOOK <span className="text-hero-burgundy">STARTS HERE.</span>
               </h3>
               <p className="mt-4 max-w-lg text-sm leading-relaxed text-[#F5EAED]/85 sm:text-base">

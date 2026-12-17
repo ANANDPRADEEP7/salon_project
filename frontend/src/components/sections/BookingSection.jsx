@@ -196,7 +196,7 @@ export default function BookingSection({
           <p className="text-xs font-bold uppercase tracking-[0.34em] text-[#7E1025]">
             Private Chair Reservation
           </p>
-          <h2 className="mt-3 font-display text-3xl font-black uppercase tracking-tight text-[#1A1013] sm:text-5xl">
+          <h2 className="font-heading mt-3 text-3xl font-bold uppercase tracking-[-0.01em] text-[#1A1013] sm:text-5xl">
             BOOK YOUR <span className="text-gold-gradient">APPOINTMENT</span>
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-[#5B4B50] sm:text-base">
@@ -471,7 +471,7 @@ export default function BookingSection({
               <p className="text-xs font-bold uppercase tracking-[0.28em] text-[#7E1025]">
                 Reservation Summary
               </p>
-              <h3 className="mt-2 font-display text-2xl font-bold uppercase text-[#1A1013]">
+              <h3 className="font-heading mt-2 text-2xl font-bold uppercase text-[#1A1013]">
                 Your Session
               </h3>
 
@@ -550,7 +550,7 @@ export default function BookingSection({
             </p>
             <h3
               id="booking-success-title"
-              className="mt-2 font-display text-2xl font-black uppercase text-[#1A1013]"
+              className="font-heading mt-2 text-2xl font-bold uppercase text-[#1A1013]"
             >
               Slot Booked Successfully!
             </h3>

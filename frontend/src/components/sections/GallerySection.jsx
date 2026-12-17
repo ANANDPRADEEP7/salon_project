@@ -48,7 +48,7 @@ export default function GallerySection({ images = [], loading }) {
             <p className="text-xs font-bold uppercase tracking-[0.34em] text-[#7E1025]">
               Visual Portfolio
             </p>
-            <h2 className="mt-3 font-display text-3xl font-black uppercase tracking-tight text-[#1A1013] sm:text-5xl">
+            <h2 className="font-heading mt-3 text-3xl font-bold uppercase tracking-[-0.01em] text-[#1A1013] sm:text-5xl">
               THE <span className="text-gold-gradient">GALLERY</span>
             </h2>
           </div>
@@ -175,7 +175,7 @@ export default function GallerySection({ images = [], loading }) {
                 <p className="text-[11px] font-bold uppercase tracking-[0.26em] text-[#7E1025]">
                   {activeImage.category}
                 </p>
-                <h3 className="mt-1 font-display text-xl font-bold text-[#1A1013]">
+                <h3 className="font-heading mt-1 text-xl font-bold text-[#1A1013]">
                   {activeImage.title}
                 </h3>
                 {activeImage.caption && (

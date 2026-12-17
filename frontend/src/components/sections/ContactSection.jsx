@@ -20,7 +20,7 @@ export default function ContactSection() {
           <p className="text-xs font-bold uppercase tracking-[0.34em] text-[#7E1025]">
             Visit The Lounge
           </p>
-          <h2 className="mt-3 font-display text-3xl font-black uppercase tracking-tight text-[#1A1013] sm:text-5xl">
+          <h2 className="font-heading mt-3 text-3xl font-bold uppercase tracking-[-0.01em] text-[#1A1013] sm:text-5xl">
             CONTACT &amp; <span className="text-gold-gradient">LOCATION</span>
           </h2>
         </div>

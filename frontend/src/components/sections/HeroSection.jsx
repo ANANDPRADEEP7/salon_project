@@ -86,7 +86,7 @@ export default function HeroSection() {
               </span>
             </div>
 
-            <h1 className="hero-fade mt-5 font-display text-[clamp(1.9rem,7.2vw,4.35rem)] font-black uppercase leading-[0.98] tracking-tight text-[#1A1013] break-words sm:mt-6">
+            <h1 className="hero-fade font-heading mt-5 text-[clamp(2.15rem,7.2vw,4.55rem)] font-bold uppercase leading-[1.02] tracking-[-0.01em] text-[#1A1013] break-words sm:mt-6">
               {BRAND.heroTitleLine1}
               <span className="mt-1 block text-gold-gradient">{BRAND.heroTitleLine2}</span>
             </h1>

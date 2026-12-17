@@ -64,7 +64,7 @@ export default function CraftSection() {
             <p className="craft-reveal text-xs font-bold uppercase tracking-[0.34em] text-[#7E1025]">
               The Craft
             </p>
-            <h2 className="craft-reveal mt-3 font-display text-4xl font-black uppercase tracking-tight text-[#1A1013] sm:text-6xl">
+            <h2 className="craft-reveal font-heading mt-3 text-4xl font-bold uppercase leading-[1.04] tracking-[-0.01em] text-[#1A1013] sm:text-6xl">
               THE <span className="text-gold-gradient">CRAFT</span>
             </h2>
             <p className="craft-reveal mt-6 text-base leading-relaxed text-[#5B4B50] sm:text-lg">

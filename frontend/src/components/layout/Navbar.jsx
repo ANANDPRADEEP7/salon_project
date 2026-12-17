@@ -89,19 +89,15 @@ export default function Navbar() {
         }`}
       />
 
-      {/* Floating iOS Liquid Glass Navigation Bar */}
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-2.5 sm:px-6 sm:pt-3">
+      {/* Floating iOS Liquid Glass Capsule Navigation Bar */}
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3.5 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 sm:pt-4">
         <header
           ref={headerRef}
-          className={`pointer-events-auto mx-auto max-w-7xl rounded-2xl transition-all duration-300 sm:rounded-full ${
-            mobileOpen
-              ? 'border border-[#7E1025]/20 bg-white/95 py-2.5 shadow-[0_14px_38px_-14px_rgba(126,16,37,0.25)]'
-              : scrolled
-                ? 'glass-header py-2.5'
-                : 'glass-header py-3'
+          className={`glass-header pointer-events-auto mx-auto max-w-7xl rounded-full transition-all duration-300 ${
+            scrolled || mobileOpen ? 'py-2.5' : 'py-2.5 sm:py-3'
           }`}
         >
-          <div className="flex items-center justify-between px-4 sm:px-6">
+          <div className="flex items-center justify-between px-3.5 sm:px-6">
             {/* MARAAS MEN SALON Brand Logo Lockup */}
             <button
               type="button"

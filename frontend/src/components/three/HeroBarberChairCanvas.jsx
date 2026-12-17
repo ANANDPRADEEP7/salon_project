@@ -109,8 +109,9 @@ function HeroChairStage({ pointerRef, reducedMotion, layoutMode }) {
     const dt = Math.min(delta, 0.05);
     const cam = state.camera;
 
+    const breatheY = Math.sin(state.clock.elapsedTime * 0.48) * 0.035;
     const targetX = stageConfig.camBase[0] + pointerRef.current.x * 0.22;
-    const targetY = stageConfig.camBase[1] + pointerRef.current.y * 0.14;
+    const targetY = stageConfig.camBase[1] + pointerRef.current.y * 0.14 + breatheY;
     const targetZ = stageConfig.camBase[2];
 
     cam.position.set(
@@ -132,7 +133,7 @@ function HeroChairStage({ pointerRef, reducedMotion, layoutMode }) {
       <directionalLight
         position={[-2.5, 4.5, 4.0]}
         intensity={2.4}
-        color="#FFE2A3"
+        color="#FFF8FA"
         castShadow
         shadow-mapSize={[1024, 1024]}
       />
@@ -140,7 +141,7 @@ function HeroChairStage({ pointerRef, reducedMotion, layoutMode }) {
         position={[stageConfig.chairPos[0] + 1.5, 1.4, -1.6]}
         intensity={12}
         distance={7}
-        color="#D4AF37"
+        color="#B81D3B"
       />
       <pointLight
         position={[stageConfig.chairPos[0] - 1.2, 0.2, 1.8]}
@@ -176,9 +177,9 @@ function HeroChairStage({ pointerRef, reducedMotion, layoutMode }) {
 
       {!reducedMotion && (
         <Sparkles
-          count={32}
+          count={layoutMode === 'mobile' ? 18 : 32}
           scale={[6, 5, 5]}
-          size={2.0}
+          size={layoutMode === 'mobile' ? 1.7 : 2.0}
           speed={0.24}
           opacity={0.44}
           color="#C94B63"
@@ -231,7 +232,7 @@ export default function HeroBarberChairCanvas() {
       >
         <Canvas
           shadows
-          dpr={[1, 1.75]}
+          dpr={layoutMode === 'mobile' ? [1, 1.35] : [1, 1.75]}
           frameloop={inView && !reducedMotion ? 'always' : 'demand'}
           camera={{ position: [0.08, 0.5, 4.5], fov: 38, near: 0.1, far: 45 }}
           gl={{

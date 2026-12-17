@@ -63,6 +63,7 @@
 /* Subtle luxury typography helpers */
 .font-display {
   font-family: var(--font-display);
+  letter-spacing: -0.02em;
 }
 
 .font-serif-accent {
@@ -77,7 +78,7 @@
   color: transparent;
 }
 
-/* Light-on-dark champagne-burgundy gradient for dark hero headline */
+/* Light-on-dark champagne-burgundy gradient */
 .text-hero-burgundy {
   background: linear-gradient(135deg, #FFE4EA 0%, #E6758A 48%, #B81D3B 100%);
   -webkit-background-clip: text;
@@ -85,17 +86,29 @@
   color: transparent;
 }
 
+/* Mobile touch-target & tap clarity */
+@media (hover: none) {
+  button,
+  a {
+    -webkit-tap-highlight-color: rgba(126, 16, 37, 0.12);
+  }
+}
+
 /* Primary burgundy button sheen */
 .btn-gold {
   background: linear-gradient(135deg, #9C1732 0%, #7E1025 55%, #5C0A1A 100%);
   color: #ffffff;
-  transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, filter 0.25s ease;
 }
 
 .btn-gold:hover {
   filter: brightness(1.08);
   box-shadow: 0 12px 30px -8px rgba(126, 16, 37, 0.48);
-  transform: translateY(-1px);
+  transform: translateY(-1.5px);
+}
+
+.btn-gold:active {
+  transform: translateY(0) scale(0.99);
 }
 
 /* Halo atmospheric radial glow */

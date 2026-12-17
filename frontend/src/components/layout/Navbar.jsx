@@ -16,10 +16,23 @@ const NAV_LINKS = [
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeId, setActiveId] = useState('hero');
   const navigate = useNavigate();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 36);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 36);
+
+      const offset = window.scrollY + 180;
+      for (let i = NAV_LINKS.length - 1; i >= 0; i -= 1) {
+        const el = document.getElementById(NAV_LINKS[i].id);
+        if (el && el.offsetTop <= offset) {
+          setActiveId(NAV_LINKS[i].id);
+          break;
+        }
+      }
+    };
+
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -27,6 +40,7 @@ export default function Navbar() {
 
   const navigateToSection = (sectionId, path) => {
     setMobileOpen(false);
+    setActiveId(sectionId);
     navigate(path, { replace: false });
     setTimeout(() => {
       document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
@@ -62,18 +76,27 @@ export default function Navbar() {
         </button>
 
         {/* Desktop Nav */}
-        <nav className="hidden items-center gap-4 lg:flex xl:gap-7" aria-label="Primary navigation">
-          {NAV_LINKS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => navigateToSection(item.id, item.path)}
-              className="group relative py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#3B262D] transition-colors hover:text-[#7E1025] xl:text-xs xl:tracking-[0.18em]"
-            >
-              {item.label}
-              <span className="absolute bottom-0 left-0 h-[2px] w-0 bg-gradient-to-r from-[#5C0A1A] via-[#7E1025] to-[#A31934] transition-all duration-300 group-hover:w-full" />
-            </button>
-          ))}
+        <nav className="hidden items-center gap-5 lg:flex xl:gap-7" aria-label="Primary navigation">
+          {NAV_LINKS.map((item) => {
+            const isActive = activeId === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => navigateToSection(item.id, item.path)}
+                className={`group relative py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors xl:text-xs xl:tracking-[0.18em] ${
+                  isActive ? 'text-[#7E1025]' : 'text-[#3B262D] hover:text-[#7E1025]'
+                }`}
+              >
+                {item.label}
+                <span
+                  className={`absolute bottom-0 left-0 h-[2px] bg-gradient-to-r from-[#5C0A1A] via-[#7E1025] to-[#A31934] transition-all duration-300 ${
+                    isActive ? 'w-full' : 'w-0 group-hover:w-full'
+                  }`}
+                />
+              </button>
+            );
+          })}
         </nav>
 
         {/* Right Actions */}
@@ -99,47 +122,60 @@ export default function Navbar() {
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#7E1025]/25 bg-[#FAF7F8] text-[#7E1025] transition-colors hover:bg-[#7E1025] hover:text-white lg:hidden"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#7E1025]/25 bg-[#FAF7F8] text-[#7E1025] transition-all duration-200 hover:bg-[#7E1025] hover:text-white active:scale-95 lg:hidden"
           aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={mobileOpen}
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
-      {/* Mobile Drawer */}
-      {mobileOpen && (
-        <div className="max-h-[calc(100vh-4.25rem)] overflow-y-auto border-t border-[#7E1025]/15 bg-white/98 px-6 pb-8 pt-4 backdrop-blur-2xl lg:hidden">
-          <nav className="flex flex-col gap-2">
-            {NAV_LINKS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => navigateToSection(item.id, item.path)}
-                className="border-b border-[#7E1025]/10 py-3 text-left text-sm font-semibold uppercase tracking-[0.2em] text-[#1A1013] transition-colors hover:text-[#7E1025]"
-              >
-                {item.label}
-              </button>
-            ))}
+      {/* Smooth Animated Mobile Drawer */}
+      <div
+        className={`overflow-hidden transition-all duration-300 ease-out lg:hidden ${
+          mobileOpen
+            ? 'max-h-[calc(100vh-4.25rem)] border-t border-[#7E1025]/15 bg-white/98 opacity-100 backdrop-blur-2xl'
+            : 'pointer-events-none max-h-0 opacity-0'
+        }`}
+      >
+        <div className="max-h-[calc(100vh-4.25rem)] overflow-y-auto px-6 pb-8 pt-4">
+          <nav className="flex flex-col gap-1">
+            {NAV_LINKS.map((item) => {
+              const isActive = activeId === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => navigateToSection(item.id, item.path)}
+                  className={`flex min-h-[44px] items-center justify-between border-b border-[#7E1025]/10 py-3 text-left text-sm font-semibold uppercase tracking-[0.2em] transition-colors ${
+                    isActive ? 'text-[#7E1025]' : 'text-[#1A1013] hover:text-[#7E1025]'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {isActive && <span className="h-1.5 w-1.5 rounded-full bg-[#7E1025]" />}
+                </button>
+              );
+            })}
           </nav>
           <div className="mt-6 flex flex-col gap-3">
             <button
               type="button"
               onClick={() => navigateToSection('booking', '/booking')}
-              className="btn-gold w-full rounded-full py-3.5 text-xs font-bold uppercase tracking-[0.18em]"
+              className="btn-gold min-h-[46px] w-full rounded-full py-3.5 text-xs font-bold uppercase tracking-[0.18em]"
             >
               Book Appointment
             </button>
             <Link
               to="/admin"
               onClick={() => setMobileOpen(false)}
-              className="flex w-full items-center justify-center gap-2 rounded-full border border-[#7E1025]/25 bg-[#FAF7F8] py-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#7E1025]"
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-[#7E1025]/25 bg-[#FAF7F8] py-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#7E1025]"
             >
               <ShieldCheck className="h-4 w-4" />
               Admin Dashboard
             </Link>
           </div>
         </div>
-      )}
+      </div>
     </header>
   );
 }

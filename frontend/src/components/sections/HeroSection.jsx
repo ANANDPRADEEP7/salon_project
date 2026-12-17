@@ -1,13 +1,17 @@
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDown, ArrowUpRight, Sparkles } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import { BRAND } from '../../config/brand';
 import { usePrefersReducedMotion } from '../../hooks/useMotionPreferences';
 
+gsap.registerPlugin(ScrollTrigger);
+
 const HeroBarberChairCanvas = lazy(() => import('../three/HeroBarberChairCanvas'));
 
 export default function HeroSection() {
   const sectionRef = useRef(null);
+  const bgRef = useRef(null);
   const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
@@ -22,6 +26,19 @@ export default function HeroSection() {
         delay: 0.15,
         clearProps: 'transform,opacity',
       });
+
+      if (bgRef.current && window.innerWidth >= 1024) {
+        gsap.to(bgRef.current, {
+          yPercent: 7,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        });
+      }
     }, sectionRef);
 
     return () => ctx.revert();
@@ -39,6 +56,7 @@ export default function HeroSection() {
     >
       {/* White-Marble, Burgundy & Gold Salon Background Image */}
       <div
+        ref={bgRef}
         aria-hidden="true"
         className="absolute inset-0 z-0 bg-cover bg-[68%_center] bg-no-repeat md:bg-[62%_center] lg:bg-center"
         style={{

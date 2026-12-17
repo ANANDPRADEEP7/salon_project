@@ -19,15 +19,16 @@ export function useScrollReveal(sectionRef, selector = '.reveal-up', enabled = t
       if (!targets.length) return;
 
       gsap.from(targets, {
-        y: 28,
+        y: 26,
+        scale: 0.985,
         opacity: 0,
-        duration: 0.78,
+        duration: 0.82,
         stagger: 0.08,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
         scrollTrigger: {
           trigger: sectionRef.current,
-          start: 'top 84%',
+          start: 'top 85%',
           once: true,
         },
       });
@@ -36,4 +37,3 @@ export function useScrollReveal(sectionRef, selector = '.reveal-up', enabled = t
     return () => ctx.revert();
   }, [sectionRef, selector, enabled, reducedMotion]);
 }
-

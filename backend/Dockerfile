@@ -1,7 +1,6 @@
-
 FROM php:8.3-apache
 
-# Install system dependencies
+# Install system dependencies and PHP extensions required by Laravel 13 + MySQL
 RUN apt-get update && apt-get install -y \
     git unzip curl libicu-dev libzip-dev \
     libpng-dev libjpeg-dev libfreetype6-dev \
@@ -19,18 +18,25 @@ WORKDIR /var/www/html
 # Copy Laravel project
 COPY . .
 
-# Install PHP dependencies
+# Install production PHP dependencies
 RUN composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
 
 # Configure Apache to serve Laravel public folder
 RUN sed -ri 's!/var/www/html!/var/www/html/public!g' \
     /etc/apache2/sites-available/000-default.conf \
-    && sed -ri 's/AllowOverride None/AllowOverride All/' \
+    /etc/apache2/apache2.conf \
+    && sed -ri 's/AllowOverride None/AllowOverride All/g' \
     /etc/apache2/apache2.conf
 
-# Set permissions
-RUN chown -R www-data:www-data storage bootstrap/cache \
+# Ensure LF line endings and executable permission on entrypoint
+RUN sed -i 's/\r$//' /var/www/html/docker-entrypoint.sh \
+    && chmod +x /var/www/html/docker-entrypoint.sh \
+    && mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache
 
-# Start Apache on Render's assigned port
-CMD ["bash", "-c", "PORT=${PORT:-10000}; sed -i \"s/Listen 80/Listen ${PORT}/\" /etc/apache2/ports.conf; sed -i \"s/:80>/:${PORT}>/\" /etc/apache2/sites-available/000-default.conf; exec apache2-foreground"]
+ENV LOG_CHANNEL=stderr
+
+EXPOSE 10000
+
+CMD ["/var/www/html/docker-entrypoint.sh"]

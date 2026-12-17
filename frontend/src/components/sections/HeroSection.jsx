@@ -79,7 +79,7 @@ export default function HeroSection() {
         <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-8">
           {/* Left Column: Brand Pill, Fluid Headline, CTAs & Stats */}
           <div className="min-w-0 lg:col-span-6">
-            <div className="hero-fade inline-flex max-w-full items-center gap-2 rounded-full border border-[#7E1025]/25 bg-white/95 px-4 py-1.5 shadow-sm backdrop-blur-md">
+            <div className="hero-fade glass-surface inline-flex max-w-full items-center gap-2 rounded-full px-4 py-1.5">
               <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#7E1025]" />
               <span className="truncate text-[10px] font-bold uppercase tracking-[0.2em] text-[#7E1025] sm:text-[11px] sm:tracking-[0.26em]">
                 {BRAND.heroEyebrow}
@@ -107,7 +107,7 @@ export default function HeroSection() {
               <button
                 type="button"
                 onClick={() => scrollTo('services')}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#7E1025]/35 bg-white/95 px-6 py-3.5 text-xs font-bold uppercase tracking-[0.16em] text-[#7E1025] shadow-sm backdrop-blur-md transition-all hover:border-[#7E1025] hover:bg-[#7E1025] hover:text-white sm:w-auto sm:px-7 sm:tracking-[0.18em]"
+                className="btn-glass inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-xs font-bold uppercase tracking-[0.16em] sm:w-auto sm:px-7 sm:tracking-[0.18em]"
               >
                 Explore Services
               </button>
@@ -156,7 +156,7 @@ export default function HeroSection() {
       <button
         type="button"
         onClick={() => scrollTo('signature')}
-        className="hero-fade absolute bottom-7 left-1/2 z-20 hidden -translate-x-1/2 items-center gap-2 rounded-full border border-[#7E1025]/25 bg-white/95 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.24em] text-[#7E1025] shadow-md transition-colors hover:bg-[#7E1025] hover:text-white lg:flex"
+        className="hero-fade btn-glass absolute bottom-7 left-1/2 z-20 hidden -translate-x-1/2 items-center gap-2 rounded-full px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.24em] lg:flex"
       >
         <span>Scroll to Explore</span>
         <ArrowDown className="h-3.5 w-3.5 animate-bounce" />

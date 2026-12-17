@@ -30,6 +30,9 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && window.location.pathname.startsWith('/admin')) {
       localStorage.removeItem('refinery_admin_token');
       localStorage.removeItem('refinery_admin_user');
+      if (!window.location.pathname.includes('/admin/login')) {
+        window.location.assign('/admin/login?expired=1');
+      }
     }
     return Promise.reject(error);
   }

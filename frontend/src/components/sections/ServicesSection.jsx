@@ -56,8 +56,8 @@ export default function ServicesSection({ services = [], loading, error, onRetry
                   onClick={() => setSelectedCategory(cat)}
                   className={`rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] transition-all ${
                     selectedCategory === cat
-                      ? 'bg-[#7E1025] text-white shadow-md shadow-[#7E1025]/25'
-                      : 'border border-[#7E1025]/20 bg-[#FAF7F8] text-[#5B4B50] hover:border-[#7E1025] hover:text-[#7E1025]'
+                      ? 'btn-gold'
+                      : 'btn-glass'
                   }`}
                 >
                   {cat}
@@ -162,7 +162,7 @@ export default function ServicesSection({ services = [], loading, error, onRetry
                           <button
                             type="button"
                             onClick={() => onBookService(service.id)}
-                            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#7E1025]/35 bg-[#FAF7F8] py-3 text-xs font-bold uppercase tracking-[0.18em] text-[#7E1025] transition-all hover:bg-[#7E1025] hover:text-white"
+                            className="btn-glass inline-flex w-full items-center justify-center gap-2 rounded-full py-3 text-xs font-bold uppercase tracking-[0.18em]"
                           >
                             Book Now
                             <ArrowUpRight className="h-4 w-4" />

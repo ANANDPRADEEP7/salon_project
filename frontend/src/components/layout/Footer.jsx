@@ -46,7 +46,7 @@ export default function Footer({ services = [], gallery = [] }) {
             href={BRAND.socials.instagram}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-full border border-[#7E1025]/25 bg-[#FAF7F8] px-5 py-2 text-xs font-bold uppercase tracking-[0.16em] text-[#7E1025] transition-all hover:border-[#7E1025] hover:bg-[#7E1025] hover:text-white"
+            className="btn-glass inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-bold uppercase tracking-[0.16em]"
           >
             <InstagramIcon className="h-3.5 w-3.5" />
             Follow us

@@ -10,7 +10,12 @@ export default function AdminLoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(() => {
+    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('expired') === '1') {
+      return 'Your admin session expired. Please sign in again.';
+    }
+    return '';
+  });
 
   useEffect(() => {
     const token = localStorage.getItem('refinery_admin_token');

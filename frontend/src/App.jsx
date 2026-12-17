@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import BackgroundMusicPlayer from './components/common/BackgroundMusicPlayer';
 import ScrollCursorIndicator from './components/common/ScrollCursorIndicator';
 import ScrollProgressBar from './components/common/ScrollProgressBar';
 import AdminDashboardPage from './pages/AdminDashboardPage';
@@ -10,6 +11,7 @@ export default function App() {
     <BrowserRouter>
       <ScrollProgressBar />
       <ScrollCursorIndicator />
+      <BackgroundMusicPlayer />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/services" element={<HomePage initialSection="services" />} />

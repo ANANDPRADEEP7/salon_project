@@ -81,7 +81,7 @@ class DatabaseSeeder extends Seeder
                 'description' => 'Deep pore cleansing ritual with gentle exfoliation, steam extraction, and soothing hydration mask to refresh tired skin.',
                 'price' => 700.00,
                 'duration_minutes' => 35,
-                'image_url' => '/images/services/hair-wash.jpg',
+                'image_url' => '/images/services/cleanup-facial.jpg',
                 'category' => 'Facials',
                 'is_featured' => false,
                 'is_active' => true,

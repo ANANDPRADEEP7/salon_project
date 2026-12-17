@@ -2,9 +2,9 @@
 
 @theme {
   --font-heading: "Playfair Display", "Cormorant Garamond", Georgia, serif;
-  --font-display: "Montserrat", system-ui, sans-serif;
+  --font-display: "Manrope", system-ui, sans-serif;
   --font-serif: "Cormorant Garamond", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "Manrope", system-ui, sans-serif;
 
   --color-obsidian: #1A1013;
   --color-charcoal: #2B1A20;
@@ -30,6 +30,9 @@
     overflow-x: clip;
     background-color: #ffffff;
     color: #1A1013;
+    font-weight: 500;
+    line-height: 1.6;
+    letter-spacing: 0.005em;
   }
 
   #root {
@@ -68,6 +71,10 @@
   line-height: 1.06;
 }
 
+.font-heading:not(h1) {
+  font-family: var(--font-display);
+}
+
 .font-display {
   font-family: var(--font-display);
   letter-spacing: -0.02em;
@@ -101,18 +108,21 @@
   }
 }
 
-/* Primary burgundy liquid-glass button sheen */
+/* Primary burgundy liquid-glass button sheen (iOS Safari compatible) */
 .btn-gold {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, rgba(163, 25, 52, 0.94) 0%, rgba(126, 16, 37, 0.96) 55%, rgba(92, 10, 26, 0.98) 100%);
+  isolation: isolate;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  background: linear-gradient(135deg, rgba(163, 25, 52, 0.88) 0%, rgba(126, 16, 37, 0.92) 55%, rgba(92, 10, 26, 0.95) 100%);
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.34);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
     0 10px 26px -10px rgba(126, 16, 37, 0.45);
-  backdrop-filter: blur(12px) saturate(150%);
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(165%);
+  backdrop-filter: blur(16px) saturate(165%);
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, filter 0.25s ease;
 }
 
@@ -121,7 +131,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.26) 48%, transparent 72%);
+  background: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.28) 48%, transparent 72%);
   transform: translateX(-110%);
   transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
@@ -135,49 +145,183 @@
 .btn-gold:hover {
   filter: brightness(1.06);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
     0 14px 32px -8px rgba(126, 16, 37, 0.52);
-  transform: translateY(-1.5px);
+  transform: translateY(-1.5px) translateZ(0);
 }
 
 .btn-gold:active,
 .btn-glass:active {
-  transform: translateY(0) scale(0.98);
+  transform: scale(0.97) translateZ(0);
 }
 
-/* Frosted white-burgundy Liquid Glass button */
+/* Frosted white-burgundy Liquid Glass button (iOS Safari compatible) */
 .btn-glass {
   position: relative;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.72);
+  isolation: isolate;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  background: rgba(255, 255, 255, 0.52);
   color: #7E1025;
-  border: 1px solid rgba(126, 16, 37, 0.24);
+  border: 1px solid rgba(126, 16, 37, 0.28);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 8px 24px -12px rgba(126, 16, 37, 0.22);
-  backdrop-filter: blur(14px) saturate(165%);
-  -webkit-backdrop-filter: blur(14px) saturate(165%);
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 8px 24px -12px rgba(126, 16, 37, 0.24);
+  -webkit-backdrop-filter: blur(16px) saturate(175%);
+  backdrop-filter: blur(16px) saturate(175%);
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
 }
 
 .btn-glass:hover {
-  background: rgba(255, 255, 255, 0.92);
-  border-color: rgba(126, 16, 37, 0.52);
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(126, 16, 37, 0.55);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 1),
-    0 12px 28px -10px rgba(126, 16, 37, 0.3);
-  transform: translateY(-1.5px);
+    0 12px 28px -10px rgba(126, 16, 37, 0.32);
+  transform: translateY(-1.5px) translateZ(0);
 }
 
-/* Translucent Liquid Glass pill / badge */
+/* Translucent Liquid Glass pill / badge / drawer */
 .glass-surface {
-  background: rgba(255, 255, 255, 0.76);
-  border: 1px solid rgba(126, 16, 37, 0.18);
+  isolation: isolate;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(126, 16, 37, 0.2);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
     0 10px 30px -18px rgba(126, 16, 37, 0.25);
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+}
+
+.glass-header {
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  backdrop-filter: blur(18px) saturate(175%);
+}
+
+.glass-drawer {
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  background: rgba(255, 255, 255, 0.76);
+  border-top: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.82),
+    0 24px 50px -16px rgba(126, 16, 37, 0.28);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+}
+
+.glass-drawer::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 4%, rgba(255, 255, 255, 0.92) 50%, transparent 96%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* iOS/Safari equivalents for existing Tailwind backdrop-blur utilities. */
+.backdrop-blur-sm,
+[class~="backdrop-blur-sm"] {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.backdrop-blur,
+.backdrop-blur-md,
+[class~="backdrop-blur-md"] {
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+}
+
+.backdrop-blur-lg,
+[class~="backdrop-blur-lg"] {
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+}
+
+.backdrop-blur-xl,
+[class~="backdrop-blur-xl"] {
+  -webkit-backdrop-filter: blur(24px) saturate(175%);
+  backdrop-filter: blur(24px) saturate(175%);
+}
+
+.backdrop-blur-2xl,
+[class~="backdrop-blur-2xl"] {
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  backdrop-filter: blur(40px) saturate(180%);
+}
+
+/* Fixed navigation and modal surfaces need an isolated iOS compositing layer. */
+.glass-header,
+.glass-drawer,
+.glass-surface,
+.btn-glass,
+.btn-gold {
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  isolation: isolate;
+}
+
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 1023px) {
+    .glass-header {
+      padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
+      padding-bottom: 12px;
+    }
+
+    .glass-drawer {
+      top: var(--site-header-height, calc(68px + env(safe-area-inset-top, 0px)));
+    }
+
+    .btn-glass,
+    .btn-gold {
+      min-height: 44px;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .hamburger-glass {
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+
+  #root,
+  body,
+  html {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Graceful fallback when backdrop-filter is unavailable or disabled */
+@supports not (
+  (backdrop-filter: blur(16px)) or
+  (-webkit-backdrop-filter: blur(16px))
+) {
+  .btn-gold {
+    background: linear-gradient(135deg, #9C1732 0%, #7E1025 55%, #5C0A1A 100%);
+  }
+
+  .btn-glass,
+  .glass-surface,
+  .glass-header,
+  .glass-drawer,
+  [class~="backdrop-blur-sm"],
+  [class~="backdrop-blur"],
+  [class~="backdrop-blur-md"],
+  [class~="backdrop-blur-lg"],
+  [class~="backdrop-blur-xl"],
+  [class~="backdrop-blur-2xl"] {
+    background: rgba(255, 255, 255, 0.95);
+  }
 }
 
 /* Halo atmospheric radial glow */

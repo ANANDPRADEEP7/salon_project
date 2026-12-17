@@ -18,6 +18,7 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeId, setActiveId] = useState('hero');
   const headerRef = useRef(null);
+  const drawerRef = useRef(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -39,6 +40,30 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return undefined;
+
+    const updateHeaderHeight = () => {
+      document.documentElement.style.setProperty('--site-header-height', `${header.getBoundingClientRect().height}px`);
+    };
+
+    updateHeaderHeight();
+    const observer = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(updateHeaderHeight)
+      : null;
+    observer?.observe(header);
+    window.addEventListener('resize', updateHeaderHeight);
+    window.addEventListener('orientationchange', updateHeaderHeight);
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', updateHeaderHeight);
+      window.removeEventListener('orientationchange', updateHeaderHeight);
+      document.documentElement.style.removeProperty('--site-header-height');
+    };
+  }, []);
+
   // Lock background scroll & close on Escape or outside click while mobile drawer is open
   useEffect(() => {
     if (!mobileOpen) return undefined;
@@ -51,7 +76,9 @@ export default function Navbar() {
     };
 
     const onPointerDown = (e) => {
-      if (headerRef.current && !headerRef.current.contains(e.target)) {
+      const clickedHeader = headerRef.current?.contains(e.target);
+      const clickedDrawer = drawerRef.current?.contains(e.target);
+      if (!clickedHeader && !clickedDrawer) {
         setMobileOpen(false);
       }
     };
@@ -81,17 +108,18 @@ export default function Navbar() {
       <div
         aria-hidden="true"
         onClick={() => setMobileOpen(false)}
-        className={`fixed inset-0 z-30 bg-[#1A050B]/25 backdrop-blur-sm transition-opacity duration-300 lg:hidden ${
+        className={`fixed inset-0 z-30 bg-[#1A050B]/25 transition-opacity duration-300 lg:hidden ${
           mobileOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
         }`}
       />
 
+      {/* Note: avoid backdrop-filter on header when drawer is open so iOS Safari renders child blur */}
       <header
         ref={headerRef}
-        className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
-          scrolled || mobileOpen
-            ? 'border-b border-[#7E1025]/15 bg-white/90 py-3 shadow-[0_10px_35px_-16px_rgba(126,16,37,0.22)] backdrop-blur-xl'
-            : 'border-b border-[#7E1025]/10 bg-white/82 py-3.5 backdrop-blur-lg sm:py-4'
+        className={`glass-header fixed inset-x-0 top-0 z-50 border-b py-3 transition-all duration-300 ${
+          mobileOpen || scrolled
+            ? 'border-[#7E1025]/15 shadow-[0_10px_35px_-16px_rgba(126,16,37,0.22)]'
+            : 'border-[#7E1025]/10 sm:py-4'
         }`}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -161,7 +189,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="btn-glass inline-flex h-11 w-11 flex-col items-center justify-center gap-[5px] rounded-full lg:hidden"
+            className="hamburger-glass btn-glass inline-flex h-11 w-11 flex-col items-center justify-center gap-[5px] rounded-full lg:hidden"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
           >
@@ -182,16 +210,18 @@ export default function Navbar() {
             />
           </button>
         </div>
+      </header>
 
-        {/* Full-Width Liquid Glass Mobile/Tablet Drawer */}
-        <div
-          className={`overflow-hidden transition-all duration-300 ease-out lg:hidden ${
-            mobileOpen
-              ? 'max-h-[calc(100vh-4.25rem)] border-t border-[#7E1025]/15 bg-white/88 opacity-100 backdrop-blur-2xl'
-              : 'pointer-events-none max-h-0 opacity-0'
-          }`}
-        >
-          <div className="max-h-[calc(100vh-4.25rem)] overflow-y-auto px-6 pb-8 pt-4">
+      {/* Sibling Liquid Glass Mobile/Tablet Drawer (outside <header> so iOS Safari backdrop-filter works reliably) */}
+      <div
+        ref={drawerRef}
+        className={`glass-drawer fixed inset-x-0 top-[68px] z-40 overflow-hidden transition-all duration-300 ease-out sm:top-[72px] lg:hidden ${
+          mobileOpen
+            ? 'max-h-[calc(100dvh-var(--site-header-height,68px))] border-b border-[#7E1025]/15 opacity-100 shadow-[0_24px_50px_-16px_rgba(126,16,37,0.28)]'
+            : 'pointer-events-none max-h-0 opacity-0'
+        }`}
+      >
+        <div className="max-h-[calc(100dvh-var(--site-header-height,68px))] overflow-y-auto px-6 pb-[max(2rem,env(safe-area-inset-bottom))] pt-4">
             <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
               {NAV_LINKS.map((item, idx) => {
                 const isActive = activeId === item.id;
@@ -230,7 +260,6 @@ export default function Navbar() {
             </div>
           </div>
         </div>
-      </header>
     </>
   );
 }

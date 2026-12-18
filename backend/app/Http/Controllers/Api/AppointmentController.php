@@ -108,12 +108,13 @@ class AppointmentController extends Controller
 
         $autoApprove = SalonSetting::autoApproveBookings();
         $barberId = $barber->id;
+        $userId = auth('sanctum')->id();
         $customerEmail = ! empty($validated['customer_email'])
             ? strtolower(trim($validated['customer_email']))
-            : 'guest@maraasmen.com';
+            : (auth('sanctum')->user()?->email ?? 'guest@maraasmen.com');
 
         try {
-            $appointment = DB::transaction(function () use ($validated, $autoApprove, $barberId, $customerEmail) {
+            $appointment = DB::transaction(function () use ($validated, $autoApprove, $barberId, $userId, $customerEmail) {
                 $conflict = Appointment::query()
                     ->where('barber_id', $barberId)
                     ->whereDate('appointment_date', $validated['appointment_date'])
@@ -127,6 +128,7 @@ class AppointmentController extends Controller
                 }
 
                 return Appointment::create([
+                    'user_id' => $userId,
                     'reference_code' => 'REF-' . strtoupper(Str::random(6)),
                     'service_id' => $validated['service_id'],
                     'barber_id' => $barberId,
@@ -137,6 +139,7 @@ class AppointmentController extends Controller
                     'customer_email' => $customerEmail,
                     'notes' => isset($validated['notes']) ? trim($validated['notes']) : null,
                     'status' => $autoApprove ? 'confirmed' : 'pending',
+                    'payment_status' => 'Pay at Salon',
                 ]);
             });
 

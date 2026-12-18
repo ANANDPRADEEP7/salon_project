@@ -5,6 +5,7 @@ import ScrollProgressBar from './components/common/ScrollProgressBar';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import AdminLoginPage from './pages/AdminLoginPage';
 import HomePage from './pages/HomePage';
+import MyBookingsPage from './pages/MyBookingsPage';
 
 export default function App() {
   return (
@@ -19,6 +20,7 @@ export default function App() {
         <Route path="/gallery" element={<HomePage initialSection="gallery" />} />
         <Route path="/about" element={<HomePage initialSection="about" />} />
         <Route path="/booking" element={<HomePage initialSection="booking" />} />
+        <Route path="/my-bookings" element={<MyBookingsPage />} />
         <Route path="/contact" element={<HomePage initialSection="contact" />} />
         <Route path="/admin/login" element={<AdminLoginPage />} />
         <Route path="/admin" element={<AdminDashboardPage />} />

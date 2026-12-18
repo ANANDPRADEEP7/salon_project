@@ -1,4 +1,4 @@
-import { ShieldCheck } from 'lucide-react';
+import { CalendarCheck, ShieldCheck } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BRAND } from '../../config/brand';
@@ -141,6 +141,14 @@ export default function Navbar() {
             {/* Right Actions with Liquid Glass */}
             <div className="hidden items-center gap-2.5 lg:flex">
               <Link
+                to="/my-bookings"
+                className="btn-glass inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.16em]"
+                title="My Bookings"
+              >
+                <CalendarCheck className="h-3.5 w-3.5 text-[#7E1025]" />
+                My Bookings
+              </Link>
+              <Link
                 to="/admin"
                 className="btn-glass inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.16em]"
                 title="Admin Portal"
@@ -226,6 +234,14 @@ export default function Navbar() {
             >
               Book Appointment
             </button>
+            <Link
+              to="/my-bookings"
+              onClick={() => setMobileOpen(false)}
+              className="btn-glass flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full py-3 text-xs font-semibold uppercase tracking-[0.18em]"
+            >
+              <CalendarCheck className="h-4 w-4 text-[#7E1025]" />
+              My Bookings
+            </Link>
             <Link
               to="/admin"
               onClick={() => setMobileOpen(false)}

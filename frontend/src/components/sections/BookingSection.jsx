@@ -8,6 +8,7 @@ import {
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
 import { publicApi } from '../../services/api';
 
@@ -45,6 +46,18 @@ function getCurrentTimeHHMM() {
   return `${h}:${min}`;
 }
 
+function formatTime12Hour(timeStr) {
+  if (!timeStr || typeof timeStr !== 'string') return '';
+  const match = timeStr.trim().match(/^(\d{1,2}):(\d{2})/);
+  if (!match) return timeStr;
+  let hours = parseInt(match[1], 10);
+  const minutes = match[2];
+  if (Number.isNaN(hours)) return timeStr;
+  const period = hours >= 12 ? 'PM' : 'AM';
+  hours = hours % 12 || 12;
+  return `${hours}:${minutes} ${period}`;
+}
+
 export default function BookingSection({
   services = [],
   barbers = [],
@@ -62,6 +75,7 @@ export default function BookingSection({
   const [notes, setNotes] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
   const [formError, setFormError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
   const [confirmedBooking, setConfirmedBooking] = useState(null);
@@ -137,9 +151,11 @@ export default function BookingSection({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submittingRef.current) return;
     setFormError('');
     if (!validateClient()) return;
 
+    submittingRef.current = true;
     setSubmitting(true);
     try {
       const res = await publicApi.createAppointment({
@@ -154,7 +170,7 @@ export default function BookingSection({
 
       setConfirmedBooking(res.data.data);
       setSuccessMessage(
-        res.data?.message || 'Your appointment has been booked successfully.'
+        'Your appointment has been booked successfully. Thank you for choosing MARAAS Men Salon.'
       );
       setShowSuccessPopup(true);
       setCustomerName('');
@@ -179,6 +195,7 @@ export default function BookingSection({
         setFormError(err.response?.data?.message || 'Could not complete your booking. Please try again.');
       }
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
@@ -209,35 +226,67 @@ export default function BookingSection({
           <div className="book-reveal glass-panel min-w-0 rounded-3xl p-5 sm:p-9 lg:col-span-8">
             {confirmedBooking ? (
               <div className="py-6 text-center">
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-[#7E1025]/35 bg-[#7E1025]/10 text-[#7E1025]">
-                  <CheckCircle2 className="h-9 w-9" />
+                <div className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-emerald-500/35 bg-emerald-50 text-emerald-600">
+                  <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400/25" />
+                  <CheckCircle2 className="relative h-9 w-9" />
                 </div>
                 <p className="mt-5 font-courgette text-base text-[#7E1025] sm:text-lg">
                   Reservation Confirmed
                 </p>
                 <h3 className="mt-2 font-display text-2xl font-black uppercase text-[#1A1013] sm:text-3xl">
-                  See You In The Chair, {confirmedBooking.customer_name}
+                  Booking Confirmed Successfully!
                 </h3>
-                <p className="mt-2 text-sm text-[#5B4B50]">
-                  Reference Code:{' '}
-                  <span className="font-mono font-bold text-[#7E1025]">
-                    {confirmedBooking.reference_code}
-                  </span>
+                <p className="mx-auto mt-2 max-w-md text-sm text-[#5B4B50]">
+                  Your appointment has been booked successfully. Thank you for choosing MARAAS Men Salon.
                 </p>
 
-                <div className="mx-auto mt-8 max-w-md rounded-2xl border border-[#7E1025]/15 bg-white p-5 text-left text-sm shadow-sm">
-                  <div className="flex justify-between border-b border-[#7E1025]/10 pb-3">
-                    <span className="text-[#5B4B50]">Service</span>
-                    <span className="font-semibold text-[#1A1013]">{confirmedBooking.service?.name}</span>
-                  </div>
-                  <div className="flex justify-between border-b border-[#7E1025]/10 py-3">
-                    <span className="text-[#5B4B50]">Date &amp; Time</span>
-                    <span className="font-semibold text-[#7E1025]">
-                      {confirmedBooking.appointment_date} at {confirmedBooking.appointment_time}
+                <div className="mx-auto mt-8 max-w-md rounded-2xl border border-[#7E1025]/15 bg-white/85 p-5 text-left text-sm shadow-sm backdrop-blur-md">
+                  <div className="flex justify-between gap-4 border-b border-[#7E1025]/10 pb-3">
+                    <span className="text-[#5B4B50]">Booking ID</span>
+                    <span className="font-mono font-bold text-[#7E1025]">
+                      #{confirmedBooking.id} ({confirmedBooking.reference_code})
                     </span>
                   </div>
-                  <div className="flex justify-between pt-3">
-                    <span className="text-[#5B4B50]">Status</span>
+                  <div className="flex justify-between gap-4 border-b border-[#7E1025]/10 py-3">
+                    <span className="text-[#5B4B50]">Customer Name</span>
+                    <span className="font-semibold text-[#1A1013]">
+                      {confirmedBooking.customer_name}
+                    </span>
+                  </div>
+                  <div className="flex justify-between gap-4 border-b border-[#7E1025]/10 py-3">
+                    <span className="text-[#5B4B50]">Selected Service</span>
+                    <span className="font-semibold text-[#1A1013]">
+                      {confirmedBooking.service?.name}
+                    </span>
+                  </div>
+                  {confirmedBooking.barber?.name && (
+                    <div className="flex justify-between gap-4 border-b border-[#7E1025]/10 py-3">
+                      <span className="text-[#5B4B50]">Selected Barber</span>
+                      <span className="font-semibold text-[#1A1013]">
+                        {confirmedBooking.barber.name}
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex justify-between gap-4 border-b border-[#7E1025]/10 py-3">
+                    <span className="text-[#5B4B50]">Appointment Date</span>
+                    <span className="font-semibold text-[#1A1013]">
+                      {confirmedBooking.appointment_date}
+                    </span>
+                  </div>
+                  <div className="flex justify-between gap-4 border-b border-[#7E1025]/10 py-3">
+                    <span className="text-[#5B4B50]">Appointment Time</span>
+                    <span className="font-semibold text-[#7E1025]">
+                      {formatTime12Hour(confirmedBooking.appointment_time)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between gap-4 border-b border-[#7E1025]/10 py-3">
+                    <span className="text-[#5B4B50]">Total Amount</span>
+                    <span className="font-bold text-[#7E1025]">
+                      ₹{Number(confirmedBooking.service?.price ?? 0).toLocaleString('en-IN')}
+                    </span>
+                  </div>
+                  <div className="flex justify-between gap-4 pt-3">
+                    <span className="text-[#5B4B50]">Booking Status</span>
                     <span
                       className={`rounded-full px-3 py-0.5 text-xs font-bold uppercase tracking-wider ${
                         confirmedBooking.status === 'confirmed'
@@ -250,13 +299,21 @@ export default function BookingSection({
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setConfirmedBooking(null)}
-                  className="btn-gold mt-8 rounded-full px-7 py-3 text-xs font-bold uppercase tracking-[0.18em]"
-                >
-                  Book Another Appointment
-                </button>
+                <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+                  <Link
+                    to="/my-bookings"
+                    className="btn-gold inline-flex items-center justify-center rounded-full px-7 py-3 text-xs font-bold uppercase tracking-[0.18em]"
+                  >
+                    View My Bookings
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmedBooking(null)}
+                    className="btn-glass rounded-full px-7 py-3 text-xs font-semibold uppercase tracking-[0.18em]"
+                  >
+                    Book Another Appointment
+                  </button>
+                </div>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-7" noValidate>
@@ -541,8 +598,9 @@ export default function BookingSection({
               <X className="h-4 w-4" />
             </button>
 
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-emerald-500/35 bg-emerald-50 text-emerald-600">
-              <CheckCircle2 className="h-9 w-9" />
+            <div className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-emerald-500/35 bg-emerald-50 text-emerald-600">
+              <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400/25" />
+              <CheckCircle2 className="relative h-9 w-9" />
             </div>
 
             <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.3em] text-[#7E1025]">
@@ -552,29 +610,53 @@ export default function BookingSection({
               id="booking-success-title"
               className="font-heading mt-2 text-2xl font-bold uppercase text-[#1A1013]"
             >
-              Slot Booked Successfully!
+              Booking Confirmed Successfully!
             </h3>
             <p className="mt-2 text-sm text-[#5B4B50]">{successMessage}</p>
 
             <div className="mt-6 rounded-2xl border border-[#7E1025]/15 bg-[#FAF7F8] p-4 text-left text-sm">
               <div className="flex justify-between gap-4 border-b border-[#7E1025]/10 pb-2.5">
-                <span className="text-[#5B4B50]">Reference</span>
+                <span className="text-[#5B4B50]">Booking ID</span>
                 <span className="font-mono font-bold text-[#7E1025]">
-                  {confirmedBooking.reference_code}
+                  #{confirmedBooking.id} ({confirmedBooking.reference_code})
                 </span>
               </div>
               <div className="flex justify-between gap-4 border-b border-[#7E1025]/10 py-2.5">
-                <span className="text-[#5B4B50]">Service</span>
-                <span className="font-semibold text-[#1A1013]">{confirmedBooking.service?.name}</span>
+                <span className="text-[#5B4B50]">Customer Name</span>
+                <span className="font-semibold text-[#1A1013]">
+                  {confirmedBooking.customer_name}
+                </span>
               </div>
               <div className="flex justify-between gap-4 border-b border-[#7E1025]/10 py-2.5">
-                <span className="text-[#5B4B50]">Schedule</span>
+                <span className="text-[#5B4B50]">Selected Service</span>
+                <span className="font-semibold text-[#1A1013]">{confirmedBooking.service?.name}</span>
+              </div>
+              {confirmedBooking.barber?.name && (
+                <div className="flex justify-between gap-4 border-b border-[#7E1025]/10 py-2.5">
+                  <span className="text-[#5B4B50]">Selected Barber</span>
+                  <span className="font-semibold text-[#1A1013]">{confirmedBooking.barber.name}</span>
+                </div>
+              )}
+              <div className="flex justify-between gap-4 border-b border-[#7E1025]/10 py-2.5">
+                <span className="text-[#5B4B50]">Appointment Date</span>
+                <span className="font-semibold text-[#1A1013]">
+                  {confirmedBooking.appointment_date}
+                </span>
+              </div>
+              <div className="flex justify-between gap-4 border-b border-[#7E1025]/10 py-2.5">
+                <span className="text-[#5B4B50]">Appointment Time</span>
                 <span className="font-semibold text-[#7E1025]">
-                  {confirmedBooking.appointment_date} · {confirmedBooking.appointment_time}
+                  {formatTime12Hour(confirmedBooking.appointment_time)}
+                </span>
+              </div>
+              <div className="flex justify-between gap-4 border-b border-[#7E1025]/10 py-2.5">
+                <span className="text-[#5B4B50]">Total Amount</span>
+                <span className="font-bold text-[#7E1025]">
+                  ₹{Number(confirmedBooking.service?.price ?? 0).toLocaleString('en-IN')}
                 </span>
               </div>
               <div className="flex justify-between gap-4 pt-2.5">
-                <span className="text-[#5B4B50]">Status</span>
+                <span className="text-[#5B4B50]">Booking Status</span>
                 <span
                   className={`rounded-full px-3 py-0.5 text-xs font-bold uppercase tracking-wider ${
                     confirmedBooking.status === 'confirmed'
@@ -588,22 +670,19 @@ export default function BookingSection({
             </div>
 
             <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
+              <Link
+                to="/my-bookings"
+                onClick={() => setShowSuccessPopup(false)}
+                className="btn-gold inline-flex w-full items-center justify-center rounded-full py-3 text-xs font-bold uppercase tracking-[0.18em]"
+              >
+                My Bookings
+              </Link>
               <button
                 type="button"
                 onClick={() => setShowSuccessPopup(false)}
-                className="btn-gold w-full rounded-full py-3 text-xs font-bold uppercase tracking-[0.18em]"
-              >
-                Done
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setShowSuccessPopup(false);
-                  setConfirmedBooking(null);
-                }}
                 className="btn-glass w-full rounded-full py-3 text-xs font-semibold uppercase tracking-[0.16em]"
               >
-                Book Another
+                Done
               </button>
             </div>
           </div>

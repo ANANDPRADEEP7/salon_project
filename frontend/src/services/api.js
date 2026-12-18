@@ -17,7 +17,11 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('refinery_admin_token');
+  const isAdminRoute =
+    config.url?.startsWith('/admin') || config.url?.startsWith('/broadcasting');
+  const token = isAdminRoute
+    ? localStorage.getItem('refinery_admin_token')
+    : localStorage.getItem('maraas_customer_token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -51,6 +55,14 @@ export const publicApi = {
     api.get('/appointments/availability', { params: { barber_id: barberId, date } }),
   createAppointment: (payload) => api.post('/appointments', payload),
   sendContactMessage: (payload) => api.post('/contact', payload),
+};
+
+export const customerApi = {
+  register: (payload) => api.post('/customer/register', payload),
+  login: (payload) => api.post('/customer/login', payload),
+  me: () => api.get('/customer/me'),
+  logout: () => api.post('/customer/logout'),
+  getBookings: () => api.get('/customer/bookings'),
 };
 
 export const adminApi = {

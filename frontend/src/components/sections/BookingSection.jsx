@@ -233,7 +233,7 @@ export default function BookingSection({
                   Reservation Confirmed
                 </p>
                 <h3 className="mt-2 font-display text-2xl font-black uppercase text-[#1A1013] sm:text-3xl">
-                  Booking Confirmed Successfully!
+                  BOOKING SUCCESSFUL!
                 </h3>
                 <p className="mx-auto mt-2 max-w-md text-sm text-[#5B4B50]">
                   Your appointment has been booked successfully. Thank you for choosing MARAAS Men Salon.
@@ -253,7 +253,7 @@ export default function BookingSection({
                     </span>
                   </div>
                   <div className="flex justify-between gap-4 border-b border-[#7E1025]/10 py-3">
-                    <span className="text-[#5B4B50]">Selected Service</span>
+                    <span className="text-[#5B4B50]">Service Name</span>
                     <span className="font-semibold text-[#1A1013]">
                       {confirmedBooking.service?.name}
                     </span>
@@ -279,7 +279,7 @@ export default function BookingSection({
                     </span>
                   </div>
                   <div className="flex justify-between gap-4 border-b border-[#7E1025]/10 py-3">
-                    <span className="text-[#5B4B50]">Total Amount</span>
+                    <span className="text-[#5B4B50]">Price</span>
                     <span className="font-bold text-[#7E1025]">
                       ₹{Number(confirmedBooking.service?.price ?? 0).toLocaleString('en-IN')}
                     </span>
@@ -301,10 +301,14 @@ export default function BookingSection({
                 <div className="mt-8 flex justify-center">
                   <button
                     type="button"
-                    onClick={() => setConfirmedBooking(null)}
-                    className="btn-gold rounded-full px-7 py-3 text-xs font-bold uppercase tracking-[0.18em]"
+                    onClick={() => {
+                      setShowSuccessPopup(false);
+                      setConfirmedBooking(null);
+                      loadAvailability();
+                    }}
+                    className="btn-gold rounded-full px-8 py-3.5 text-xs font-bold uppercase tracking-[0.18em]"
                   >
-                    Book Another Appointment
+                    BOOK ANOTHER APPOINTMENT
                   </button>
                 </div>
               </div>
@@ -669,6 +673,17 @@ export default function BookingSection({
                 className="btn-gold w-full rounded-full py-3 text-xs font-bold uppercase tracking-[0.18em]"
               >
                 Done
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowSuccessPopup(false);
+                  setConfirmedBooking(null);
+                  loadAvailability();
+                }}
+                className="btn-glass w-full rounded-full py-3 text-xs font-semibold uppercase tracking-[0.16em]"
+              >
+                BOOK ANOTHER APPOINTMENT
               </button>
             </div>
           </div>

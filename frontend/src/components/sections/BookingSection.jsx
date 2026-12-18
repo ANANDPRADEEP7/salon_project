@@ -511,7 +511,7 @@ export default function BookingSection({
                 Your Session
               </h3>
 
-              {showSuccessScreen && confirmedBooking ? (
+              {confirmedBooking ? (
                 <div className="mt-7 space-y-5 border-t border-[#7E1025]/15 pt-6">
                   <div className="flex items-start gap-3.5">
                     <div className="glass-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#7E1025]">

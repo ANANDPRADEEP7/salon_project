@@ -5,7 +5,6 @@ import {
   Clock,
   Loader2,
   Scissors,
-  X,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
@@ -78,8 +77,6 @@ export default function BookingSection({
   const [formError, setFormError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
   const [confirmedBooking, setConfirmedBooking] = useState(null);
-  const [showSuccessPopup, setShowSuccessPopup] = useState(false);
-  const [successMessage, setSuccessMessage] = useState('');
   const sectionRef = useRef(null);
   useScrollReveal(sectionRef, '.book-reveal');
 
@@ -127,15 +124,6 @@ export default function BookingSection({
     loadAvailability();
   }, [loadAvailability]);
 
-  useEffect(() => {
-    if (!showSuccessPopup) return undefined;
-    const onKey = (e) => {
-      if (e.key === 'Escape') setShowSuccessPopup(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [showSuccessPopup]);
-
   const validateClient = () => {
     const errs = {};
     if (!activeServiceId) errs.service_id = 'Please select a service.';
@@ -168,15 +156,13 @@ export default function BookingSection({
       });
 
       setConfirmedBooking(res.data.data);
-      setSuccessMessage(
-        'Your appointment has been booked successfully. Thank you for choosing MARAAS Men Salon.'
-      );
-      setShowSuccessPopup(true);
       setCustomerName('');
       setCustomerPhone('');
       setNotes('');
       setSelectedTime('');
-      await loadAvailability();
+      setFieldErrors({});
+      sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      loadAvailability();
     } catch (err) {
       if (err.response?.status === 409) {
         setFormError(
@@ -224,8 +210,8 @@ export default function BookingSection({
           {/* Booking Form */}
           <div className="book-reveal glass-panel min-w-0 rounded-3xl p-5 sm:p-9 lg:col-span-8">
             {confirmedBooking ? (
-              <div className="py-6 text-center">
-                <div className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-emerald-500/35 bg-emerald-50 text-emerald-600">
+              <div className="py-6 text-center transition-all duration-300 ease-out">
+                <div className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-emerald-500/35 bg-emerald-50 text-emerald-600 shadow-sm">
                   <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400/25" />
                   <CheckCircle2 className="relative h-9 w-9" />
                 </div>
@@ -236,17 +222,11 @@ export default function BookingSection({
                   BOOKING SUCCESSFUL!
                 </h3>
                 <p className="mx-auto mt-2 max-w-md text-sm text-[#5B4B50]">
-                  Your appointment has been booked successfully. Thank you for choosing MARAAS Men Salon.
+                  Your appointment has been booked successfully.
                 </p>
 
                 <div className="mx-auto mt-8 max-w-md rounded-2xl border border-[#7E1025]/15 bg-white/85 p-5 text-left text-sm shadow-sm backdrop-blur-md">
                   <div className="flex justify-between gap-4 border-b border-[#7E1025]/10 pb-3">
-                    <span className="text-[#5B4B50]">Booking ID</span>
-                    <span className="font-mono font-bold text-[#7E1025]">
-                      #{confirmedBooking.id} ({confirmedBooking.reference_code})
-                    </span>
-                  </div>
-                  <div className="flex justify-between gap-4 border-b border-[#7E1025]/10 py-3">
                     <span className="text-[#5B4B50]">Customer Name</span>
                     <span className="font-semibold text-[#1A1013]">
                       {confirmedBooking.customer_name}
@@ -258,14 +238,6 @@ export default function BookingSection({
                       {confirmedBooking.service?.name}
                     </span>
                   </div>
-                  {confirmedBooking.barber?.name && (
-                    <div className="flex justify-between gap-4 border-b border-[#7E1025]/10 py-3">
-                      <span className="text-[#5B4B50]">Selected Barber</span>
-                      <span className="font-semibold text-[#1A1013]">
-                        {confirmedBooking.barber.name}
-                      </span>
-                    </div>
-                  )}
                   <div className="flex justify-between gap-4 border-b border-[#7E1025]/10 py-3">
                     <span className="text-[#5B4B50]">Appointment Date</span>
                     <span className="font-semibold text-[#1A1013]">
@@ -293,7 +265,9 @@ export default function BookingSection({
                           : 'bg-[#7E1025]/10 text-[#7E1025]'
                       }`}
                     >
-                      {confirmedBooking.status}
+                      {confirmedBooking.status === 'confirmed'
+                        ? 'Confirmed'
+                        : confirmedBooking.status}
                     </span>
                   </div>
                 </div>
@@ -302,8 +276,8 @@ export default function BookingSection({
                   <button
                     type="button"
                     onClick={() => {
-                      setShowSuccessPopup(false);
                       setConfirmedBooking(null);
+                      setFormError('');
                       loadAvailability();
                     }}
                     className="btn-gold rounded-full px-8 py-3.5 text-xs font-bold uppercase tracking-[0.18em]"
@@ -572,123 +546,6 @@ export default function BookingSection({
           </aside>
         </div>
       </div>
-
-      {/* Booking Successfully Popup Modal */}
-      {showSuccessPopup && confirmedBooking && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1A050B]/70 p-4 backdrop-blur-md"
-          onClick={() => setShowSuccessPopup(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="booking-success-title"
-        >
-          <div
-            className="glass-modal relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl p-6 text-center sm:p-8"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setShowSuccessPopup(false)}
-              className="btn-glass absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full"
-              aria-label="Close booking confirmation popup"
-            >
-              <X className="h-4 w-4" />
-            </button>
-
-            <div className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-emerald-500/35 bg-emerald-50 text-emerald-600">
-              <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400/25" />
-              <CheckCircle2 className="relative h-9 w-9" />
-            </div>
-
-            <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.3em] text-[#7E1025]">
-              Booking Successful
-            </p>
-            <h3
-              id="booking-success-title"
-              className="font-heading mt-2 text-2xl font-bold uppercase text-[#1A1013]"
-            >
-              Booking Confirmed Successfully!
-            </h3>
-            <p className="mt-2 text-sm text-[#5B4B50]">{successMessage}</p>
-
-            <div className="mt-6 rounded-2xl border border-[#7E1025]/15 bg-[#FAF7F8] p-4 text-left text-sm">
-              <div className="flex justify-between gap-4 border-b border-[#7E1025]/10 pb-2.5">
-                <span className="text-[#5B4B50]">Booking ID</span>
-                <span className="font-mono font-bold text-[#7E1025]">
-                  #{confirmedBooking.id} ({confirmedBooking.reference_code})
-                </span>
-              </div>
-              <div className="flex justify-between gap-4 border-b border-[#7E1025]/10 py-2.5">
-                <span className="text-[#5B4B50]">Customer Name</span>
-                <span className="font-semibold text-[#1A1013]">
-                  {confirmedBooking.customer_name}
-                </span>
-              </div>
-              <div className="flex justify-between gap-4 border-b border-[#7E1025]/10 py-2.5">
-                <span className="text-[#5B4B50]">Selected Service</span>
-                <span className="font-semibold text-[#1A1013]">{confirmedBooking.service?.name}</span>
-              </div>
-              {confirmedBooking.barber?.name && (
-                <div className="flex justify-between gap-4 border-b border-[#7E1025]/10 py-2.5">
-                  <span className="text-[#5B4B50]">Selected Barber</span>
-                  <span className="font-semibold text-[#1A1013]">{confirmedBooking.barber.name}</span>
-                </div>
-              )}
-              <div className="flex justify-between gap-4 border-b border-[#7E1025]/10 py-2.5">
-                <span className="text-[#5B4B50]">Appointment Date</span>
-                <span className="font-semibold text-[#1A1013]">
-                  {confirmedBooking.appointment_date}
-                </span>
-              </div>
-              <div className="flex justify-between gap-4 border-b border-[#7E1025]/10 py-2.5">
-                <span className="text-[#5B4B50]">Appointment Time</span>
-                <span className="font-semibold text-[#7E1025]">
-                  {formatTime12Hour(confirmedBooking.appointment_time)}
-                </span>
-              </div>
-              <div className="flex justify-between gap-4 border-b border-[#7E1025]/10 py-2.5">
-                <span className="text-[#5B4B50]">Total Amount</span>
-                <span className="font-bold text-[#7E1025]">
-                  ₹{Number(confirmedBooking.service?.price ?? 0).toLocaleString('en-IN')}
-                </span>
-              </div>
-              <div className="flex justify-between gap-4 pt-2.5">
-                <span className="text-[#5B4B50]">Booking Status</span>
-                <span
-                  className={`rounded-full px-3 py-0.5 text-xs font-bold uppercase tracking-wider ${
-                    confirmedBooking.status === 'confirmed'
-                      ? 'bg-emerald-50 text-emerald-700'
-                      : 'bg-[#7E1025]/10 text-[#7E1025]'
-                  }`}
-                >
-                  {confirmedBooking.status}
-                </span>
-              </div>
-            </div>
-
-            <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
-              <button
-                type="button"
-                onClick={() => setShowSuccessPopup(false)}
-                className="btn-gold w-full rounded-full py-3 text-xs font-bold uppercase tracking-[0.18em]"
-              >
-                Done
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setShowSuccessPopup(false);
-                  setConfirmedBooking(null);
-                  loadAvailability();
-                }}
-                className="btn-glass w-full rounded-full py-3 text-xs font-semibold uppercase tracking-[0.16em]"
-              >
-                BOOK ANOTHER APPOINTMENT
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 }

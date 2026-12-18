@@ -37,7 +37,6 @@ class Appointment extends Model
     public const ACTIVE_STATUSES = ['pending', 'confirmed', 'completed'];
 
     protected $fillable = [
-        'user_id',
         'reference_code',
         'service_id',
         'barber_id',
@@ -48,7 +47,6 @@ class Appointment extends Model
         'customer_email',
         'notes',
         'status',
-        'payment_status',
     ];
 
     protected function casts(): array

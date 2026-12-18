@@ -14,10 +14,9 @@ class NewAppointmentNotification extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    public bool $afterCommit = true;
-
     public function __construct(public Appointment $appointment)
     {
+        $this->afterCommit();
         $this->appointment->loadMissing('service');
     }
 

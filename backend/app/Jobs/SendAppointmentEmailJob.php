@@ -16,10 +16,10 @@ class SendAppointmentEmailJob implements ShouldQueue
 
     public int $tries = 3;
     public array $backoff = [15, 60, 180];
-    public bool $afterCommit = true;
 
     public function __construct(public int $appointmentId, public bool $forceRetry = false)
     {
+        $this->afterCommit();
     }
 
     public function handle(): void

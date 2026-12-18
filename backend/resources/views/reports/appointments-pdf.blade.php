@@ -278,7 +278,7 @@
               <td>{{ $apt['customer_phone'] }}</td>
               <td>{{ $apt['service_name'] }}</td>
               <td>{{ $apt['appointment_date'] }}</td>
-              <td>{{ $apt['appointment_time'] }}</td>
+              <td>{{ \Carbon\Carbon::parse($apt['appointment_time'])->format('g:i A') }}</td>
               <td class="text-right">&#8377;{{ number_format($apt['service_price'], 2) }}</td>
               <td>
                 <span class="status-pill status-{{ $apt['status'] }}">

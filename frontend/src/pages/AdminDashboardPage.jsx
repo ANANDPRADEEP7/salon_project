@@ -53,6 +53,18 @@ function getCurrentMonthString() {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 }
 
+function formatTime12Hour(timeStr) {
+  if (!timeStr || typeof timeStr !== 'string') return '';
+  const match = timeStr.trim().match(/^(\d{1,2}):(\d{2})/);
+  if (!match) return timeStr;
+  let hours = parseInt(match[1], 10);
+  const minutes = match[2];
+  if (Number.isNaN(hours)) return timeStr;
+  const period = hours >= 12 ? 'PM' : 'AM';
+  hours = hours % 12 || 12;
+  return `${hours}:${minutes} ${period}`;
+}
+
 const STATUS_BADGE = {
   pending: 'bg-amber-500/15 text-amber-700 border-amber-500/30',
   confirmed: 'bg-emerald-500/15 text-emerald-700 border-emerald-500/30',
@@ -579,7 +591,7 @@ export default function AdminDashboardPage() {
                         <td className="py-3.5 pr-4 font-mono text-xs text-[#5B4B50]">{apt.customer_phone}</td>
                         <td className="py-3.5 pr-4 text-[#5B4B50]">{apt.service?.name}</td>
                         <td className="py-3.5 pr-4 text-[#5B4B50]">
-                          {apt.appointment_date} · {apt.appointment_time}
+                          {apt.appointment_date} · {formatTime12Hour(apt.appointment_time)}
                         </td>
                         <td className="py-3.5">
                           <span
@@ -679,7 +691,7 @@ export default function AdminDashboardPage() {
                         {apt.status}
                       </span>
                       <span className="text-xs text-[#5B4B50]">
-                        {apt.appointment_date} at {apt.appointment_time}
+                        {apt.appointment_date} at {formatTime12Hour(apt.appointment_time)}
                       </span>
                     </div>
                     <h3 className="font-display text-lg font-bold text-[#1A1013]">
@@ -1136,7 +1148,9 @@ export default function AdminDashboardPage() {
                           <td className="px-5 py-3.5 text-[#5B4B50]">{apt.customer_phone}</td>
                           <td className="px-5 py-3.5 text-[#1A1013]">{apt.service_name}</td>
                           <td className="px-5 py-3.5 text-[#5B4B50]">{apt.appointment_date}</td>
-                          <td className="px-5 py-3.5 text-[#5B4B50]">{apt.appointment_time}</td>
+                          <td className="px-5 py-3.5 text-[#5B4B50]">
+                            {formatTime12Hour(apt.appointment_time)}
+                          </td>
                           <td className="px-5 py-3.5 text-right font-bold text-[#1A1013]">
                             ₹{Number(apt.service_price).toLocaleString('en-IN')}
                           </td>

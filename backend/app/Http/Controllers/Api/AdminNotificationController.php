@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\SendAppointmentEmailJob;
-use App\Jobs\SendAppointmentWhatsAppJob;
 use App\Models\NotificationDeliveryLog;
 use App\Models\SalonSetting;
 use Illuminate\Http\JsonResponse;
@@ -64,6 +63,7 @@ class AdminNotificationController extends Controller
     public function deliveryLogs(): JsonResponse
     {
         $logs = NotificationDeliveryLog::query()
+            ->where('channel', 'email')
             ->with(['appointment.service'])
             ->latest()
             ->limit(60)
@@ -76,21 +76,19 @@ class AdminNotificationController extends Controller
 
     public function retryDelivery(NotificationDeliveryLog $log): JsonResponse
     {
+        if ($log->channel !== 'email') {
+            return response()->json(['message' => 'Only email delivery retries are enabled.'], 422);
+        }
+
         $log->update([
             'status' => 'pending',
             'error_message' => null,
         ]);
 
-        if ($log->channel === 'email') {
-            SendAppointmentEmailJob::dispatch($log->appointment_id, true);
-        } elseif ($log->channel === 'whatsapp') {
-            SendAppointmentWhatsAppJob::dispatch($log->appointment_id, true);
-        } else {
-            return response()->json(['message' => 'Unsupported notification channel.'], 422);
-        }
+        SendAppointmentEmailJob::dispatch($log->appointment_id, true);
 
         return response()->json([
-            'message' => ucfirst($log->channel) . ' notification queued for retry.',
+            'message' => 'Email notification queued for retry.',
             'data' => $log->fresh(['appointment.service']),
         ]);
     }
@@ -103,9 +101,6 @@ class AdminNotificationController extends Controller
             'data' => [
                 'settings' => $settings,
                 'env_status' => [
-                    'whatsapp_token_configured' => ! empty(config('services.whatsapp.access_token')),
-                    'whatsapp_phone_id_configured' => ! empty(config('services.whatsapp.phone_number_id')),
-                    'whatsapp_business_account_configured' => ! empty(config('services.whatsapp.business_account_id')),
                     'mail_configured' => config('mail.default') !== 'log' && ! empty(config('mail.mailers.smtp.host')),
                     'reverb_configured' => config('broadcasting.default') === 'reverb' && ! empty(config('broadcasting.connections.reverb.key')),
                 ],
@@ -117,29 +112,16 @@ class AdminNotificationController extends Controller
     {
         $validated = $request->validate([
             'admin_notification_email' => ['nullable', 'email', 'max:160'],
-            'admin_whatsapp_number' => ['nullable', 'string', 'max:30', 'regex:/^(\+?[0-9\s\-()]{10,20})?$/'],
             'notify_dashboard_enabled' => ['sometimes', 'boolean'],
             'notify_email_enabled' => ['sometimes', 'boolean'],
-            'notify_whatsapp_enabled' => ['sometimes', 'boolean'],
-            'whatsapp_use_template' => ['sometimes', 'boolean'],
-            'whatsapp_template_name' => ['nullable', 'string', 'max:120'],
-            'whatsapp_template_lang' => ['nullable', 'string', 'max:20'],
+            'notify_sound_enabled' => ['sometimes', 'boolean'],
         ]);
 
         if (array_key_exists('admin_notification_email', $validated)) {
             SalonSetting::setString('admin_notification_email', $validated['admin_notification_email']);
         }
-        if (array_key_exists('admin_whatsapp_number', $validated)) {
-            SalonSetting::setString('admin_whatsapp_number', $validated['admin_whatsapp_number']);
-        }
-        if (array_key_exists('whatsapp_template_name', $validated)) {
-            SalonSetting::setString('whatsapp_template_name', $validated['whatsapp_template_name']);
-        }
-        if (array_key_exists('whatsapp_template_lang', $validated)) {
-            SalonSetting::setString('whatsapp_template_lang', $validated['whatsapp_template_lang']);
-        }
 
-        foreach (['notify_dashboard_enabled', 'notify_email_enabled', 'notify_whatsapp_enabled', 'whatsapp_use_template'] as $boolKey) {
+        foreach (['notify_dashboard_enabled', 'notify_email_enabled', 'notify_sound_enabled'] as $boolKey) {
             if (array_key_exists($boolKey, $validated)) {
                 SalonSetting::setBool($boolKey, (bool) $validated[$boolKey]);
             }

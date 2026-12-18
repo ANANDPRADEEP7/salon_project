@@ -35,16 +35,6 @@ return [
         ],
     ],
 
-    'whatsapp' => [
-        'access_token' => env('WHATSAPP_ACCESS_TOKEN'),
-        'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),
-        'business_account_id' => env('WHATSAPP_BUSINESS_ACCOUNT_ID'),
-        'api_version' => env('WHATSAPP_API_VERSION', 'v21.0'),
-        'admin_phone' => env('WHATSAPP_ADMIN_PHONE'),
-        'template_name' => env('WHATSAPP_TEMPLATE_NAME', 'new_appointment_admin'),
-        'template_lang' => env('WHATSAPP_TEMPLATE_LANG', 'en_US'),
-    ],
-
     'salon' => [
         'admin_email' => env('SALON_ADMIN_EMAIL', env('MAIL_FROM_ADDRESS', 'concierge@maraasmen.com')),
         'frontend_url' => env('FRONTEND_URL', 'http://localhost:5173'),

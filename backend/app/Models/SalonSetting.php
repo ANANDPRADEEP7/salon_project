@@ -53,13 +53,9 @@ class SalonSetting extends Model
     {
         return [
             'admin_notification_email' => static::getString('admin_notification_email', config('services.salon.admin_email')),
-            'admin_whatsapp_number' => static::getString('admin_whatsapp_number', config('services.whatsapp.admin_phone')),
             'notify_dashboard_enabled' => static::getBool('notify_dashboard_enabled', true),
-            'notify_email_enabled' => static::getBool('notify_email_enabled', true),
-            'notify_whatsapp_enabled' => static::getBool('notify_whatsapp_enabled', true),
-            'whatsapp_use_template' => static::getBool('whatsapp_use_template', false),
-            'whatsapp_template_name' => static::getString('whatsapp_template_name', config('services.whatsapp.template_name', 'new_appointment_admin')),
-            'whatsapp_template_lang' => static::getString('whatsapp_template_lang', config('services.whatsapp.template_lang', 'en_US')),
+            'notify_email_enabled' => static::getBool('notify_email_enabled', false),
+            'notify_sound_enabled' => static::getBool('notify_sound_enabled', true),
         ];
     }
 }

@@ -117,17 +117,16 @@ export default function AdminDashboardPage() {
   const [retryingLogId, setRetryingLogId] = useState(null);
   const [notificationSettings, setNotificationSettings] = useState({
     admin_notification_email: '',
-    admin_whatsapp_number: '',
     notify_dashboard_enabled: true,
-    notify_email_enabled: true,
-    notify_whatsapp_enabled: true,
-    whatsapp_use_template: false,
-    whatsapp_template_name: 'new_appointment_admin',
-    whatsapp_template_lang: 'en_US',
+    notify_email_enabled: false,
+    notify_sound_enabled: true,
   });
   const [envStatus, setEnvStatus] = useState({});
   const [savingSettings, setSavingSettings] = useState(false);
+  const [liveAlert, setLiveAlert] = useState(null);
   const bellRef = useRef(null);
+  const knownNotifIdsRef = useRef(null);
+  const liveAlertTimerRef = useRef(null);
 
   // Quick Price / Add Forms
   const [newService, setNewService] = useState({
@@ -463,19 +462,80 @@ export default function AdminDashboardPage() {
     await loadAllData();
   };
 
+  const playNotificationChime = useCallback(() => {
+    if (!notificationSettings.notify_sound_enabled) return;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+
+      const playTone = (freq, startOffset, duration) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + startOffset);
+        gain.gain.setValueAtTime(0.001, now + startOffset);
+        gain.gain.exponentialRampToValueAtTime(0.16, now + startOffset + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + startOffset);
+        osc.stop(now + startOffset + duration);
+      };
+
+      playTone(880, 0, 0.14);
+      playTone(1174.66, 0.13, 0.22);
+      setTimeout(() => {
+        ctx.close().catch(() => {});
+      }, 600);
+    } catch {
+      // Ignore if browser blocks audio before user interaction
+    }
+  }, [notificationSettings.notify_sound_enabled]);
+
+  const triggerLiveAlert = useCallback(
+    (payload) => {
+      if (!payload) return;
+      setLiveAlert(payload);
+      playNotificationChime();
+      if (liveAlertTimerRef.current) {
+        clearTimeout(liveAlertTimerRef.current);
+      }
+      liveAlertTimerRef.current = setTimeout(() => {
+        setLiveAlert(null);
+      }, 8000);
+    },
+    [playNotificationChime]
+  );
+
   const loadNotificationsData = useCallback(async () => {
     try {
       const [notifRes, logsRes] = await Promise.all([
         adminApi.getNotifications(notificationFilter === 'unread'),
         adminApi.getDeliveryLogs(),
       ]);
-      setNotifications(notifRes.data?.data?.notifications || []);
+      const list = notifRes.data?.data?.notifications || [];
+      setNotifications(list);
       setUnreadCount(notifRes.data?.data?.unread_count ?? 0);
       setDeliveryLogs(logsRes.data?.data || []);
+
+      if (knownNotifIdsRef.current === null) {
+        knownNotifIdsRef.current = new Set(list.map((n) => n.id));
+      } else {
+        const newestUnread = list.find(
+          (n) => !n.read_at && !knownNotifIdsRef.current.has(n.id)
+        );
+        list.forEach((n) => knownNotifIdsRef.current.add(n.id));
+        if (newestUnread?.data) {
+          triggerLiveAlert(newestUnread.data);
+          loadAllData();
+        }
+      }
     } catch {
       // keep existing UI state on transient poll failure
     }
-  }, [notificationFilter]);
+  }, [notificationFilter, triggerLiveAlert, loadAllData]);
 
   const loadNotificationSettings = useCallback(async () => {
     try {
@@ -508,8 +568,12 @@ export default function AdminDashboardPage() {
     if (echo) {
       channel = echo.private('admin.notifications');
       channel.notification((payload) => {
+        const notifId = payload.id || `live-${Date.now()}`;
+        if (knownNotifIdsRef.current) {
+          knownNotifIdsRef.current.add(notifId);
+        }
         const nextItem = {
-          id: payload.id || `live-${Date.now()}`,
+          id: notifId,
           type: payload.type || 'appointment.created',
           data: payload,
           read_at: null,
@@ -517,9 +581,7 @@ export default function AdminDashboardPage() {
         };
         setNotifications((prev) => [nextItem, ...prev.filter((n) => n.id !== nextItem.id)]);
         setUnreadCount((c) => c + 1);
-        notify(
-          `New booking: ${payload.customer_name || 'Client'} (${payload.service_name || 'Service'})`
-        );
+        triggerLiveAlert(payload);
         loadAllData();
         loadNotificationsData();
       });
@@ -536,7 +598,7 @@ export default function AdminDashboardPage() {
         echo.disconnect();
       }
     };
-  }, [authChecking, loadAllData, loadNotificationsData]);
+  }, [authChecking, loadAllData, loadNotificationsData, triggerLiveAlert]);
 
   // Close bell dropdown on outside click
   useEffect(() => {
@@ -777,6 +839,57 @@ export default function AdminDashboardPage() {
       {toast && (
         <div className="glass-modal fixed bottom-6 right-6 z-50 rounded-2xl px-5 py-3 text-sm font-medium text-[#7E1025]">
           {toast}
+        </div>
+      )}
+
+      {/* WhatsApp-Style Instant New Booking Alert Popup */}
+      {liveAlert && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-6 left-4 right-4 z-50 mx-auto max-w-sm overflow-hidden rounded-3xl border border-[#7E1025]/25 bg-white shadow-[0_24px_60px_-14px_rgba(126,16,37,0.38)] sm:left-auto sm:right-6"
+        >
+          <div className="flex items-center justify-between bg-gradient-to-r from-[#7E1025] to-[#5C0A1A] px-4 py-2.5 text-white">
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em]">
+                New Booking Received
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setLiveAlert(null)}
+              aria-label="Dismiss notification"
+              className="rounded-full p-1 text-white/80 hover:bg-white/15 hover:text-white"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+          <div className="space-y-1.5 p-4 text-xs">
+            <p className="text-sm font-bold text-[#1A1013]">
+              {liveAlert.customer_name || 'New Customer'}
+            </p>
+            <p className="font-semibold text-[#7E1025]">
+              {liveAlert.service_name || 'Salon Service'}
+            </p>
+            <p className="text-[#5B4B50]">
+              {liveAlert.appointment_date} at{' '}
+              {liveAlert.appointment_time_formatted ||
+                formatTime12Hour(liveAlert.appointment_time)}
+            </p>
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setLiveAlert(null);
+                  setActiveTab('notifications');
+                }}
+                className="text-[11px] font-bold uppercase tracking-wider text-[#7E1025] hover:underline"
+              >
+                View in Notifications &rarr;
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
@@ -1629,15 +1742,15 @@ export default function AdminDashboardPage() {
               </div>
             </div>
 
-            {/* Email & WhatsApp Delivery Logs */}
+            {/* Optional Email Delivery Logs */}
             <div className="overflow-hidden rounded-3xl border border-[#7E1025]/15 bg-white">
               <div className="flex items-center justify-between border-b border-[#7E1025]/10 px-6 py-4">
                 <div>
                   <h3 className="font-display text-lg font-bold uppercase text-[#1A1013]">
-                    Email &amp; WhatsApp Delivery Logs
+                    Email Delivery Logs
                   </h3>
                   <p className="text-xs text-[#5B4B50]">
-                    Queued delivery status, error diagnostics, and manual retry.
+                    Optional email alert status, error diagnostics, and manual retry.
                   </p>
                 </div>
                 <button
@@ -1652,7 +1765,7 @@ export default function AdminDashboardPage() {
 
               {deliveryLogs.length === 0 ? (
                 <p className="px-6 py-10 text-center text-sm text-[#5B4B50]">
-                  No email or WhatsApp delivery attempts recorded yet.
+                  No email delivery attempts recorded yet.
                 </p>
               ) : (
                 <div className="overflow-x-auto">
@@ -1734,7 +1847,7 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        {/* NOTIFICATION & WHATSAPP CONFIGURATION TAB */}
+        {/* ALERT SETTINGS TAB */}
         {activeTab === 'settings' && (
           <div className="grid gap-8 lg:grid-cols-12">
             <form
@@ -1746,53 +1859,33 @@ export default function AdminDashboardPage() {
                   Notification Preferences
                 </p>
                 <h2 className="mt-1 font-display text-2xl font-black uppercase text-[#1A1013]">
-                  Email &amp; WhatsApp Alert Settings
+                  Dashboard &amp; Email Alert Settings
                 </h2>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#5B4B50]">
-                    Admin Notification Email
-                  </label>
-                  <input
-                    type="email"
-                    placeholder="admin@maraasmen.com"
-                    value={notificationSettings.admin_notification_email || ''}
-                    onChange={(e) =>
-                      setNotificationSettings((s) => ({
-                        ...s,
-                        admin_notification_email: e.target.value,
-                      }))
-                    }
-                    className="w-full rounded-xl border border-[#7E1025]/20 bg-[#FAF7F8] px-3.5 py-2.5 text-sm outline-none focus:border-[#7E1025]"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#5B4B50]">
-                    Admin WhatsApp Number
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="+91 9876543210"
-                    value={notificationSettings.admin_whatsapp_number || ''}
-                    onChange={(e) =>
-                      setNotificationSettings((s) => ({
-                        ...s,
-                        admin_whatsapp_number: e.target.value,
-                      }))
-                    }
-                    className="w-full rounded-xl border border-[#7E1025]/20 bg-[#FAF7F8] px-3.5 py-2.5 text-sm outline-none focus:border-[#7E1025]"
-                  />
-                </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#5B4B50]">
+                  Admin Notification Email (Optional)
+                </label>
+                <input
+                  type="email"
+                  placeholder="admin@maraasmen.com"
+                  value={notificationSettings.admin_notification_email || ''}
+                  onChange={(e) =>
+                    setNotificationSettings((s) => ({
+                      ...s,
+                      admin_notification_email: e.target.value,
+                    }))
+                  }
+                  className="w-full rounded-xl border border-[#7E1025]/20 bg-[#FAF7F8] px-3.5 py-2.5 text-sm outline-none focus:border-[#7E1025]"
+                />
               </div>
 
               <div className="grid gap-3 sm:grid-cols-3">
                 {[
                   { key: 'notify_dashboard_enabled', label: 'Dashboard Bell Alerts' },
-                  { key: 'notify_email_enabled', label: 'Admin Email Alerts' },
-                  { key: 'notify_whatsapp_enabled', label: 'WhatsApp Cloud Alerts' },
+                  { key: 'notify_sound_enabled', label: 'Notification Sound' },
+                  { key: 'notify_email_enabled', label: 'Email Alerts (Optional)' },
                 ].map((toggle) => (
                   <label
                     key={toggle.key}
@@ -1814,50 +1907,6 @@ export default function AdminDashboardPage() {
                 ))}
               </div>
 
-              <div className="rounded-2xl border border-[#7E1025]/15 bg-[#FAF7F8] p-4 space-y-3">
-                <label className="flex cursor-pointer items-center justify-between text-xs font-bold uppercase tracking-wider text-[#1A1013]">
-                  <span>Use Approved WhatsApp Message Template</span>
-                  <input
-                    type="checkbox"
-                    checked={Boolean(notificationSettings.whatsapp_use_template)}
-                    onChange={(e) =>
-                      setNotificationSettings((s) => ({
-                        ...s,
-                        whatsapp_use_template: e.target.checked,
-                      }))
-                    }
-                    className="h-4 w-4 accent-[#7E1025]"
-                  />
-                </label>
-
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <input
-                    type="text"
-                    placeholder="Template Name (e.g. new_appointment_admin)"
-                    value={notificationSettings.whatsapp_template_name || ''}
-                    onChange={(e) =>
-                      setNotificationSettings((s) => ({
-                        ...s,
-                        whatsapp_template_name: e.target.value,
-                      }))
-                    }
-                    className="w-full rounded-xl border border-[#7E1025]/20 bg-white px-3.5 py-2 text-xs outline-none focus:border-[#7E1025]"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Language Code (e.g. en_US)"
-                    value={notificationSettings.whatsapp_template_lang || ''}
-                    onChange={(e) =>
-                      setNotificationSettings((s) => ({
-                        ...s,
-                        whatsapp_template_lang: e.target.value,
-                      }))
-                    }
-                    className="w-full rounded-xl border border-[#7E1025]/20 bg-white px-3.5 py-2 text-xs outline-none focus:border-[#7E1025]"
-                  />
-                </div>
-              </div>
-
               <button
                 type="submit"
                 disabled={savingSettings}
@@ -1868,22 +1917,19 @@ export default function AdminDashboardPage() {
               </button>
             </form>
 
-            {/* Secure Backend .env Status */}
+            {/* Real-Time & Optional Mail Status */}
             <div className="h-fit space-y-4 rounded-3xl border border-[#7E1025]/15 bg-white p-6 lg:col-span-4">
               <h3 className="font-display text-lg font-bold uppercase text-[#1A1013]">
-                Backend Credential Status
+                System Alert Status
               </h3>
               <p className="text-xs leading-relaxed text-[#5B4B50]">
-                Sensitive tokens and SMTP credentials are stored securely in backend environment variables and never exposed to the frontend.
+                Instant dashboard notifications work automatically via Laravel Reverb and MySQL database notifications. SMTP email is optional.
               </p>
 
               <div className="space-y-2.5 text-xs">
                 {[
-                  { key: 'whatsapp_token_configured', label: 'WhatsApp Access Token' },
-                  { key: 'whatsapp_phone_id_configured', label: 'WhatsApp Phone Number ID' },
-                  { key: 'whatsapp_business_account_configured', label: 'WhatsApp Business Account ID' },
-                  { key: 'mail_configured', label: 'SMTP Mail Server' },
                   { key: 'reverb_configured', label: 'Laravel Reverb Broadcasting' },
+                  { key: 'mail_configured', label: 'SMTP Mail Server (Optional)' },
                 ].map((item) => {
                   const ok = Boolean(envStatus[item.key]);
                   return (
@@ -1899,7 +1945,7 @@ export default function AdminDashboardPage() {
                             : 'bg-amber-500/15 text-amber-700'
                         }`}
                       >
-                        {ok ? 'Configured' : 'Missing .env'}
+                        {ok ? 'Configured' : 'Optional / Local'}
                       </span>
                     </div>
                   );

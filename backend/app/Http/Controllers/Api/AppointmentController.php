@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\SendAppointmentEmailJob;
-use App\Jobs\SendAppointmentWhatsAppJob;
 use App\Models\Appointment;
 use App\Models\Barber;
 use App\Models\SalonSetting;
@@ -180,10 +179,6 @@ class AppointmentController extends Controller
 
             if (! empty($settings['notify_email_enabled'])) {
                 SendAppointmentEmailJob::dispatch($appointment->id);
-            }
-
-            if (! empty($settings['notify_whatsapp_enabled'])) {
-                SendAppointmentWhatsAppJob::dispatch($appointment->id);
             }
         } catch (\Throwable $e) {
             Log::warning('Failed to dispatch booking notifications: ' . $e->getMessage(), [

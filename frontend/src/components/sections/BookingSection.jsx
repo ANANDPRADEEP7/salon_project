@@ -8,7 +8,6 @@ import {
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
 import { publicApi } from '../../services/api';
 
@@ -299,17 +298,11 @@ export default function BookingSection({
                   </div>
                 </div>
 
-                <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-                  <Link
-                    to="/my-bookings"
-                    className="btn-gold inline-flex items-center justify-center rounded-full px-7 py-3 text-xs font-bold uppercase tracking-[0.18em]"
-                  >
-                    View My Bookings
-                  </Link>
+                <div className="mt-8 flex justify-center">
                   <button
                     type="button"
                     onClick={() => setConfirmedBooking(null)}
-                    className="btn-glass rounded-full px-7 py-3 text-xs font-semibold uppercase tracking-[0.18em]"
+                    className="btn-gold rounded-full px-7 py-3 text-xs font-bold uppercase tracking-[0.18em]"
                   >
                     Book Another Appointment
                   </button>
@@ -670,17 +663,10 @@ export default function BookingSection({
             </div>
 
             <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
-              <Link
-                to="/my-bookings"
-                onClick={() => setShowSuccessPopup(false)}
-                className="btn-gold inline-flex w-full items-center justify-center rounded-full py-3 text-xs font-bold uppercase tracking-[0.18em]"
-              >
-                My Bookings
-              </Link>
               <button
                 type="button"
                 onClick={() => setShowSuccessPopup(false)}
-                className="btn-glass w-full rounded-full py-3 text-xs font-semibold uppercase tracking-[0.16em]"
+                className="btn-gold w-full rounded-full py-3 text-xs font-bold uppercase tracking-[0.18em]"
               >
                 Done
               </button>

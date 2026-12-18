@@ -5,7 +5,6 @@ use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\AdminNotificationController;
 use App\Http\Controllers\Api\AppointmentController;
 use App\Http\Controllers\Api\ContactMessageController;
-use App\Http\Controllers\Api\CustomerAuthController;
 use App\Http\Controllers\Api\PublicContentController;
 use Illuminate\Support\Facades\Route;
 
@@ -19,15 +18,6 @@ Route::get('/testimonials', [PublicContentController::class, 'testimonials']);
 Route::get('/appointments/availability', [AppointmentController::class, 'availability']);
 Route::post('/appointments', [AppointmentController::class, 'store']);
 Route::post('/contact', [ContactMessageController::class, 'store']);
-
-// Customer Auth & My Bookings
-Route::post('/customer/register', [CustomerAuthController::class, 'register']);
-Route::post('/customer/login', [CustomerAuthController::class, 'login']);
-Route::middleware('auth:sanctum')->prefix('customer')->group(function () {
-    Route::get('/me', [CustomerAuthController::class, 'me']);
-    Route::post('/logout', [CustomerAuthController::class, 'logout']);
-    Route::get('/bookings', [CustomerAuthController::class, 'bookings']);
-});
 
 // Admin Auth
 Route::post('/admin/login', [AdminAuthController::class, 'login']);

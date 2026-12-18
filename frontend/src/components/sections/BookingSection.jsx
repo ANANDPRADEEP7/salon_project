@@ -5,6 +5,7 @@ import {
   Clock,
   Loader2,
   Scissors,
+  User,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
@@ -503,36 +504,101 @@ export default function BookingSection({
                 Your Session
               </h3>
 
-              <div className="mt-7 space-y-5 border-t border-[#7E1025]/15 pt-6">
-                <div className="flex items-start gap-3.5">
-                  <div className="glass-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#7E1025]">
-                    <Scissors className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <p className="text-[11px] uppercase tracking-[0.2em] text-[#7A686E]">Service</p>
-                    <p className="mt-0.5 font-semibold text-[#1A1013]">
-                      {selectedService ? selectedService.name : 'Select a service'}
-                    </p>
-                    {selectedService && (
-                      <p className="mt-0.5 text-xs font-semibold text-[#7E1025]">
-                        ₹{Number(selectedService.price).toFixed(0)} · {selectedService.duration_minutes} min
+              {confirmedBooking ? (
+                <div className="mt-7 space-y-5 border-t border-[#7E1025]/15 pt-6">
+                  <div className="flex items-start gap-3.5">
+                    <div className="glass-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#7E1025]">
+                      <Scissors className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="text-[11px] uppercase tracking-[0.2em] text-[#7A686E]">Service</p>
+                      <p className="mt-0.5 font-semibold text-[#1A1013]">
+                        {confirmedBooking.service?.name}
                       </p>
-                    )}
+                      <p className="mt-0.5 text-xs font-semibold text-[#7E1025]">
+                        ₹{Number(confirmedBooking.service?.price ?? 0).toFixed(0)}
+                        {confirmedBooking.service?.duration_minutes
+                          ? ` · ${confirmedBooking.service.duration_minutes} min`
+                          : ''}
+                      </p>
+                    </div>
                   </div>
-                </div>
 
-                <div className="flex items-start gap-3.5">
-                  <div className="glass-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#7E1025]">
-                    <Clock className="h-4 w-4" />
+                  <div className="flex items-start gap-3.5">
+                    <div className="glass-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#7E1025]">
+                      <Clock className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="text-[11px] uppercase tracking-[0.2em] text-[#7A686E]">
+                        Date &amp; Time
+                      </p>
+                      <p className="mt-0.5 font-semibold text-[#1A1013]">
+                        {confirmedBooking.appointment_date} at{' '}
+                        {formatTime12Hour(confirmedBooking.appointment_time)}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-[11px] uppercase tracking-[0.2em] text-[#7A686E]">Date &amp; Time</p>
-                    <p className="mt-0.5 font-semibold text-[#1A1013]">
-                      {date || '—'} {selectedTime ? `at ${selectedTime}` : ''}
-                    </p>
+
+                  <div className="flex items-start gap-3.5">
+                    <div className="glass-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#7E1025]">
+                      <User className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="text-[11px] uppercase tracking-[0.2em] text-[#7A686E]">
+                        Guest Details
+                      </p>
+                      <p className="mt-0.5 font-semibold text-[#1A1013]">
+                        {confirmedBooking.customer_name}
+                      </p>
+                      <p className="mt-0.5 text-xs text-[#5B4B50]">
+                        {confirmedBooking.customer_phone}
+                      </p>
+                      <span
+                        className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                          confirmedBooking.status === 'confirmed'
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : 'bg-[#7E1025]/10 text-[#7E1025]'
+                        }`}
+                      >
+                        {confirmedBooking.status === 'confirmed'
+                          ? 'Confirmed'
+                          : confirmedBooking.status}
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </div>
+              ) : (
+                <div className="mt-7 space-y-5 border-t border-[#7E1025]/15 pt-6">
+                  <div className="flex items-start gap-3.5">
+                    <div className="glass-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#7E1025]">
+                      <Scissors className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="text-[11px] uppercase tracking-[0.2em] text-[#7A686E]">Service</p>
+                      <p className="mt-0.5 font-semibold text-[#1A1013]">
+                        {selectedService ? selectedService.name : 'Select a service'}
+                      </p>
+                      {selectedService && (
+                        <p className="mt-0.5 text-xs font-semibold text-[#7E1025]">
+                          ₹{Number(selectedService.price).toFixed(0)} · {selectedService.duration_minutes} min
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3.5">
+                    <div className="glass-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#7E1025]">
+                      <Clock className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="text-[11px] uppercase tracking-[0.2em] text-[#7A686E]">Date &amp; Time</p>
+                      <p className="mt-0.5 font-semibold text-[#1A1013]">
+                        {date || '—'} {selectedTime ? `at ${formatTime12Hour(selectedTime)}` : ''}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="glass-surface mt-8 rounded-2xl p-5">

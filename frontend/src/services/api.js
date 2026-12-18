@@ -97,6 +97,15 @@ export const adminApi = {
   updateMessageStatus: (id, status) =>
     api.patch(`/admin/messages/${id}/status`, { status }),
   deleteMessage: (id) => api.delete(`/admin/messages/${id}`),
+
+  getNotifications: (unreadOnly = false) =>
+    api.get('/admin/notifications', { params: unreadOnly ? { unread: 1 } : {} }),
+  markNotificationRead: (id) => api.patch(`/admin/notifications/${id}/read`),
+  markAllNotificationsRead: () => api.post('/admin/notifications/mark-all-read'),
+  getDeliveryLogs: () => api.get('/admin/notifications/delivery-logs'),
+  retryDeliveryLog: (id) => api.post(`/admin/notifications/delivery-logs/${id}/retry`),
+  getNotificationSettings: () => api.get('/admin/notification-settings'),
+  updateNotificationSettings: (payload) => api.patch('/admin/notification-settings', payload),
 };
 
 export default api;

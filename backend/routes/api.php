@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AdminAuthController;
 use App\Http\Controllers\Api\AdminController;
+use App\Http\Controllers\Api\AdminNotificationController;
 use App\Http\Controllers\Api\AppointmentController;
 use App\Http\Controllers\Api\ContactMessageController;
 use App\Http\Controllers\Api\PublicContentController;
@@ -28,6 +29,15 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
 
     Route::get('/overview', [AdminController::class, 'overview']);
     Route::patch('/settings', [AdminController::class, 'updateSettings']);
+
+    // Admin Notifications & Configuration
+    Route::get('/notifications', [AdminNotificationController::class, 'index']);
+    Route::patch('/notifications/{id}/read', [AdminNotificationController::class, 'markAsRead']);
+    Route::post('/notifications/mark-all-read', [AdminNotificationController::class, 'markAllAsRead']);
+    Route::get('/notifications/delivery-logs', [AdminNotificationController::class, 'deliveryLogs']);
+    Route::post('/notifications/delivery-logs/{log}/retry', [AdminNotificationController::class, 'retryDelivery']);
+    Route::get('/notification-settings', [AdminNotificationController::class, 'getSettings']);
+    Route::patch('/notification-settings', [AdminNotificationController::class, 'updateSettings']);
 
     Route::get('/services', [AdminController::class, 'services']);
     Route::post('/services', [AdminController::class, 'storeService']);

@@ -1,6 +1,8 @@
 import {
+  Bell,
   CalendarCheck,
   Check,
+  CheckCheck,
   Clock,
   Download,
   ExternalLink,
@@ -10,8 +12,12 @@ import {
   LayoutDashboard,
   Loader2,
   LogOut,
+  Mail,
+  MessageSquare,
   Plus,
+  RefreshCw,
   Scissors,
+  Settings,
   Trash2,
   Upload,
   X,
@@ -21,13 +27,16 @@ import { Link, useNavigate } from 'react-router-dom';
 import BrandCrest from '../components/common/BrandCrest';
 import { BRAND } from '../config/brand';
 import { adminApi } from '../services/api';
+import { createAdminEcho } from '../services/echo';
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'appointments', label: 'Appointments', icon: CalendarCheck },
   { id: 'reports', label: 'Reports', icon: FileText },
+  { id: 'notifications', label: 'Notifications', icon: Bell },
   { id: 'services', label: 'Services & Prices', icon: Scissors },
   { id: 'gallery', label: 'Gallery', icon: ImageIcon },
+  { id: 'settings', label: 'Alert Settings', icon: Settings },
 ];
 
 function getTodayDateString() {
@@ -98,6 +107,27 @@ export default function AdminDashboardPage() {
   const [reportLoading, setReportLoading] = useState(false);
   const [reportError, setReportError] = useState('');
   const [downloadingPdf, setDownloadingPdf] = useState(false);
+
+  // Notifications & Delivery Logs & Settings
+  const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [bellOpen, setBellOpen] = useState(false);
+  const [notificationFilter, setNotificationFilter] = useState('all');
+  const [deliveryLogs, setDeliveryLogs] = useState([]);
+  const [retryingLogId, setRetryingLogId] = useState(null);
+  const [notificationSettings, setNotificationSettings] = useState({
+    admin_notification_email: '',
+    admin_whatsapp_number: '',
+    notify_dashboard_enabled: true,
+    notify_email_enabled: true,
+    notify_whatsapp_enabled: true,
+    whatsapp_use_template: false,
+    whatsapp_template_name: 'new_appointment_admin',
+    whatsapp_template_lang: 'en_US',
+  });
+  const [envStatus, setEnvStatus] = useState({});
+  const [savingSettings, setSavingSettings] = useState(false);
+  const bellRef = useRef(null);
 
   // Quick Price / Add Forms
   const [newService, setNewService] = useState({
@@ -433,6 +463,136 @@ export default function AdminDashboardPage() {
     await loadAllData();
   };
 
+  const loadNotificationsData = useCallback(async () => {
+    try {
+      const [notifRes, logsRes] = await Promise.all([
+        adminApi.getNotifications(notificationFilter === 'unread'),
+        adminApi.getDeliveryLogs(),
+      ]);
+      setNotifications(notifRes.data?.data?.notifications || []);
+      setUnreadCount(notifRes.data?.data?.unread_count ?? 0);
+      setDeliveryLogs(logsRes.data?.data || []);
+    } catch {
+      // keep existing UI state on transient poll failure
+    }
+  }, [notificationFilter]);
+
+  const loadNotificationSettings = useCallback(async () => {
+    try {
+      const res = await adminApi.getNotificationSettings();
+      if (res.data?.data?.settings) {
+        setNotificationSettings(res.data.data.settings);
+      }
+      if (res.data?.data?.env_status) {
+        setEnvStatus(res.data.data.env_status);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!authChecking) {
+      loadNotificationsData();
+      loadNotificationSettings();
+    }
+  }, [authChecking, loadNotificationsData, loadNotificationSettings]);
+
+  // Real-time Laravel Reverb subscription + graceful 15s fallback sync
+  useEffect(() => {
+    if (authChecking) return undefined;
+
+    const echo = createAdminEcho();
+    let channel = null;
+
+    if (echo) {
+      channel = echo.private('admin.notifications');
+      channel.notification((payload) => {
+        const nextItem = {
+          id: payload.id || `live-${Date.now()}`,
+          type: payload.type || 'appointment.created',
+          data: payload,
+          read_at: null,
+          created_at: payload.created_at || new Date().toISOString(),
+        };
+        setNotifications((prev) => [nextItem, ...prev.filter((n) => n.id !== nextItem.id)]);
+        setUnreadCount((c) => c + 1);
+        notify(
+          `New booking: ${payload.customer_name || 'Client'} (${payload.service_name || 'Service'})`
+        );
+        loadAllData();
+        loadNotificationsData();
+      });
+    }
+
+    const interval = setInterval(() => {
+      loadNotificationsData();
+    }, 15000);
+
+    return () => {
+      clearInterval(interval);
+      if (echo) {
+        echo.leave('admin.notifications');
+        echo.disconnect();
+      }
+    };
+  }, [authChecking, loadAllData, loadNotificationsData]);
+
+  // Close bell dropdown on outside click
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (bellRef.current && !bellRef.current.contains(e.target)) {
+        setBellOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
+
+  const handleMarkNotificationRead = async (id) => {
+    const res = await adminApi.markNotificationRead(id);
+    setUnreadCount(res.data?.unread_count ?? 0);
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, read_at: new Date().toISOString() } : n))
+    );
+  };
+
+  const handleMarkAllNotificationsRead = async () => {
+    await adminApi.markAllNotificationsRead();
+    setUnreadCount(0);
+    setNotifications((prev) => prev.map((n) => ({ ...n, read_at: n.read_at || new Date().toISOString() })));
+    notify('All notifications marked as read.');
+  };
+
+  const handleRetryDelivery = async (logId) => {
+    setRetryingLogId(logId);
+    try {
+      const res = await adminApi.retryDeliveryLog(logId);
+      notify(res.data?.message || 'Retry queued.');
+      await loadNotificationsData();
+    } catch (err) {
+      notify(err.response?.data?.message || 'Failed to retry notification.');
+    } finally {
+      setRetryingLogId(null);
+    }
+  };
+
+  const handleSaveNotificationSettings = async (e) => {
+    e.preventDefault();
+    setSavingSettings(true);
+    try {
+      const res = await adminApi.updateNotificationSettings(notificationSettings);
+      if (res.data?.data) {
+        setNotificationSettings(res.data.data);
+      }
+      notify('Notification settings saved.');
+    } catch (err) {
+      notify(err.response?.data?.message || 'Failed to save notification settings.');
+    } finally {
+      setSavingSettings(false);
+    }
+  };
+
   if (authChecking) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#FAF7F8]">
@@ -459,6 +619,118 @@ export default function AdminDashboardPage() {
           </div>
 
           <div className="flex items-center gap-3">
+            {/* Real-Time Notification Bell */}
+            <div ref={bellRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setBellOpen((o) => !o)}
+                aria-label="Admin Notifications"
+                className="btn-glass relative inline-flex h-10 w-10 items-center justify-center rounded-full text-[#7E1025]"
+              >
+                <Bell className="h-4 w-4" />
+                {unreadCount > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-[#7E1025] px-1 text-[10px] font-extrabold text-white shadow-sm">
+                    {unreadCount > 99 ? '99+' : unreadCount}
+                  </span>
+                )}
+              </button>
+
+              {bellOpen && (
+                <div className="absolute right-0 z-50 mt-3 w-[min(92vw,390px)] overflow-hidden rounded-3xl border border-[#7E1025]/20 bg-white shadow-[0_24px_60px_-16px_rgba(126,16,37,0.28)]">
+                  <div className="flex items-center justify-between border-b border-[#7E1025]/10 bg-[#FAF7F8] px-5 py-3.5">
+                    <div>
+                      <p className="font-display text-xs font-black uppercase tracking-wider text-[#1A1013]">
+                        Booking Alerts
+                      </p>
+                      <p className="text-[11px] text-[#5B4B50]">
+                        {unreadCount} unread notification{unreadCount === 1 ? '' : 's'}
+                      </p>
+                    </div>
+                    {unreadCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={handleMarkAllNotificationsRead}
+                        className="inline-flex items-center gap-1 rounded-full border border-[#7E1025]/20 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#7E1025] hover:bg-[#7E1025]/10"
+                      >
+                        <CheckCheck className="h-3 w-3" />
+                        Mark All Read
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="max-h-80 divide-y divide-[#7E1025]/10 overflow-y-auto">
+                    {notifications.length === 0 ? (
+                      <p className="px-5 py-8 text-center text-xs text-[#5B4B50]">
+                        No booking notifications yet.
+                      </p>
+                    ) : (
+                      notifications.slice(0, 8).map((item) => {
+                        const d = item.data || {};
+                        const isUnread = !item.read_at;
+                        return (
+                          <div
+                            key={item.id}
+                            className={`px-5 py-3.5 transition-colors ${
+                              isUnread ? 'bg-[#7E1025]/[0.04]' : 'bg-white'
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <p className="text-xs font-bold text-[#1A1013]">
+                                  {d.customer_name || 'Customer'}{' '}
+                                  <span className="font-normal text-[#5B4B50]">
+                                    ({d.customer_phone || 'N/A'})
+                                  </span>
+                                </p>
+                                <p className="mt-0.5 text-xs font-semibold text-[#7E1025]">
+                                  {d.service_name || 'Service'}
+                                </p>
+                                <p className="mt-0.5 text-[11px] text-[#5B4B50]">
+                                  {d.appointment_date} at{' '}
+                                  {d.appointment_time_formatted || formatTime12Hour(d.appointment_time)}
+                                </p>
+                              </div>
+                              <span
+                                className={`shrink-0 rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase ${
+                                  STATUS_BADGE[d.status] || 'border-zinc-300 text-zinc-700'
+                                }`}
+                              >
+                                {d.status || 'confirmed'}
+                              </span>
+                            </div>
+
+                            {isUnread && (
+                              <button
+                                type="button"
+                                onClick={() => handleMarkNotificationRead(item.id)}
+                                className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#7E1025] hover:underline"
+                              >
+                                <Check className="h-3 w-3" />
+                                Mark as Read
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+
+                  <div className="border-t border-[#7E1025]/10 bg-[#FAF7F8] px-5 py-2.5 text-center">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setBellOpen(false);
+                        setActiveTab('notifications');
+                      }}
+                      className="text-xs font-bold uppercase tracking-wider text-[#7E1025] hover:underline"
+                    >
+                      View Notification History
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
             <Link
               to="/"
               className="btn-glass inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.15em]"
@@ -1249,6 +1521,391 @@ export default function AdminDashboardPage() {
                 Add to Gallery
               </button>
             </form>
+          </div>
+        )}
+
+        {/* NOTIFICATIONS HISTORY & DELIVERY LOGS TAB */}
+        {activeTab === 'notifications' && (
+          <div className="space-y-8">
+            {/* Notification History */}
+            <div className="rounded-3xl border border-[#7E1025]/15 bg-white p-6">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#7E1025]/10 pb-4">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.26em] text-[#7E1025]">
+                    Real-Time Booking Feed
+                  </p>
+                  <h2 className="mt-1 font-display text-2xl font-black uppercase text-[#1A1013]">
+                    Notification History
+                  </h2>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {['all', 'unread'].map((f) => (
+                    <button
+                      key={f}
+                      type="button"
+                      onClick={() => setNotificationFilter(f)}
+                      className={`rounded-full border px-4 py-1.5 text-xs font-bold uppercase tracking-wider transition-all ${
+                        notificationFilter === f
+                          ? 'border-[#7E1025] bg-[#7E1025] text-white'
+                          : 'border-[#7E1025]/20 bg-[#FAF7F8] text-[#5B4B50] hover:text-[#1A1013]'
+                      }`}
+                    >
+                      {f}
+                    </button>
+                  ))}
+                  {unreadCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleMarkAllNotificationsRead}
+                      className="btn-gold inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-wider"
+                    >
+                      <CheckCheck className="h-3.5 w-3.5" />
+                      Mark All as Read
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="mt-5 space-y-3">
+                {notifications.length === 0 ? (
+                  <p className="py-10 text-center text-sm text-[#5B4B50]">
+                    No notifications found.
+                  </p>
+                ) : (
+                  notifications.map((item) => {
+                    const d = item.data || {};
+                    const isUnread = !item.read_at;
+                    return (
+                      <div
+                        key={item.id}
+                        className={`flex flex-col justify-between gap-4 rounded-2xl border p-4 sm:flex-row sm:items-center ${
+                          isUnread
+                            ? 'border-[#7E1025]/35 bg-[#7E1025]/[0.04]'
+                            : 'border-[#7E1025]/10 bg-[#FAF7F8]/50'
+                        }`}
+                      >
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <span className="font-mono text-xs font-bold text-[#7E1025]">
+                              {d.reference_code || `#${d.appointment_id}`}
+                            </span>
+                            <span
+                              className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase ${
+                                STATUS_BADGE[d.status] || 'border-zinc-300 text-zinc-700'
+                              }`}
+                            >
+                              {d.status || 'confirmed'}
+                            </span>
+                            {isUnread && (
+                              <span className="rounded-full bg-[#7E1025] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">
+                                Unread
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-sm font-bold text-[#1A1013]">
+                            {d.customer_name} · <span className="text-[#7E1025]">{d.service_name}</span>
+                          </p>
+                          <p className="text-xs text-[#5B4B50]">
+                            Phone: {d.customer_phone} · {d.appointment_date} at{' '}
+                            {d.appointment_time_formatted || formatTime12Hour(d.appointment_time)}
+                          </p>
+                        </div>
+
+                        {isUnread && (
+                          <button
+                            type="button"
+                            onClick={() => handleMarkNotificationRead(item.id)}
+                            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#7E1025]/25 bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#7E1025] hover:bg-[#7E1025] hover:text-white"
+                          >
+                            <Check className="h-3.5 w-3.5" />
+                            Mark as Read
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+
+            {/* Email & WhatsApp Delivery Logs */}
+            <div className="overflow-hidden rounded-3xl border border-[#7E1025]/15 bg-white">
+              <div className="flex items-center justify-between border-b border-[#7E1025]/10 px-6 py-4">
+                <div>
+                  <h3 className="font-display text-lg font-bold uppercase text-[#1A1013]">
+                    Email &amp; WhatsApp Delivery Logs
+                  </h3>
+                  <p className="text-xs text-[#5B4B50]">
+                    Queued delivery status, error diagnostics, and manual retry.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={loadNotificationsData}
+                  className="btn-glass inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  Refresh
+                </button>
+              </div>
+
+              {deliveryLogs.length === 0 ? (
+                <p className="px-6 py-10 text-center text-sm text-[#5B4B50]">
+                  No email or WhatsApp delivery attempts recorded yet.
+                </p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[760px] text-left text-sm">
+                    <thead className="border-b border-[#7E1025]/15 bg-[#FAF7F8] text-[11px] font-bold uppercase tracking-wider text-[#7E1025]">
+                      <tr>
+                        <th className="px-5 py-3">Channel</th>
+                        <th className="px-5 py-3">Booking</th>
+                        <th className="px-5 py-3">Recipient</th>
+                        <th className="px-5 py-3">Status</th>
+                        <th className="px-5 py-3">Attempts</th>
+                        <th className="px-5 py-3">Details / Error</th>
+                        <th className="px-5 py-3 text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#7E1025]/10">
+                      {deliveryLogs.map((log) => (
+                        <tr key={log.id} className="hover:bg-[#FAF7F8]/60">
+                          <td className="px-5 py-3.5 font-semibold uppercase text-xs">
+                            <span className="inline-flex items-center gap-1.5 text-[#1A1013]">
+                              {log.channel === 'email' ? (
+                                <Mail className="h-3.5 w-3.5 text-[#7E1025]" />
+                              ) : (
+                                <MessageSquare className="h-3.5 w-3.5 text-emerald-700" />
+                              )}
+                              {log.channel}
+                            </span>
+                          </td>
+                          <td className="px-5 py-3.5 text-xs">
+                            <span className="font-mono font-bold text-[#7E1025]">
+                              #{log.appointment_id}
+                            </span>{' '}
+                            <span className="text-[#5B4B50]">
+                              {log.appointment?.customer_name || ''}
+                            </span>
+                          </td>
+                          <td className="px-5 py-3.5 text-xs text-[#5B4B50]">{log.recipient}</td>
+                          <td className="px-5 py-3.5">
+                            <span
+                              className={`inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase ${
+                                log.status === 'sent'
+                                  ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-700'
+                                  : log.status === 'failed'
+                                    ? 'border-red-500/30 bg-red-500/15 text-red-700'
+                                    : 'border-amber-500/30 bg-amber-500/15 text-amber-700'
+                              }`}
+                            >
+                              {log.status}
+                            </span>
+                          </td>
+                          <td className="px-5 py-3.5 text-xs text-[#5B4B50]">{log.attempts}</td>
+                          <td className="max-w-xs truncate px-5 py-3.5 text-xs text-[#5B4B50]">
+                            {log.error_message || (log.sent_at ? 'Delivered' : 'Queued')}
+                          </td>
+                          <td className="px-5 py-3.5 text-right">
+                            {log.status !== 'sent' && (
+                              <button
+                                type="button"
+                                disabled={retryingLogId === log.id}
+                                onClick={() => handleRetryDelivery(log.id)}
+                                className="inline-flex items-center gap-1 rounded-full border border-[#7E1025]/25 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#7E1025] hover:bg-[#7E1025] hover:text-white disabled:opacity-50"
+                              >
+                                <RefreshCw
+                                  className={`h-3 w-3 ${
+                                    retryingLogId === log.id ? 'animate-spin' : ''
+                                  }`}
+                                />
+                                Retry
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* NOTIFICATION & WHATSAPP CONFIGURATION TAB */}
+        {activeTab === 'settings' && (
+          <div className="grid gap-8 lg:grid-cols-12">
+            <form
+              onSubmit={handleSaveNotificationSettings}
+              className="space-y-5 rounded-3xl border border-[#7E1025]/15 bg-white p-6 lg:col-span-8"
+            >
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.26em] text-[#7E1025]">
+                  Notification Preferences
+                </p>
+                <h2 className="mt-1 font-display text-2xl font-black uppercase text-[#1A1013]">
+                  Email &amp; WhatsApp Alert Settings
+                </h2>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#5B4B50]">
+                    Admin Notification Email
+                  </label>
+                  <input
+                    type="email"
+                    placeholder="admin@maraasmen.com"
+                    value={notificationSettings.admin_notification_email || ''}
+                    onChange={(e) =>
+                      setNotificationSettings((s) => ({
+                        ...s,
+                        admin_notification_email: e.target.value,
+                      }))
+                    }
+                    className="w-full rounded-xl border border-[#7E1025]/20 bg-[#FAF7F8] px-3.5 py-2.5 text-sm outline-none focus:border-[#7E1025]"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#5B4B50]">
+                    Admin WhatsApp Number
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="+91 9876543210"
+                    value={notificationSettings.admin_whatsapp_number || ''}
+                    onChange={(e) =>
+                      setNotificationSettings((s) => ({
+                        ...s,
+                        admin_whatsapp_number: e.target.value,
+                      }))
+                    }
+                    className="w-full rounded-xl border border-[#7E1025]/20 bg-[#FAF7F8] px-3.5 py-2.5 text-sm outline-none focus:border-[#7E1025]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-3">
+                {[
+                  { key: 'notify_dashboard_enabled', label: 'Dashboard Bell Alerts' },
+                  { key: 'notify_email_enabled', label: 'Admin Email Alerts' },
+                  { key: 'notify_whatsapp_enabled', label: 'WhatsApp Cloud Alerts' },
+                ].map((toggle) => (
+                  <label
+                    key={toggle.key}
+                    className="flex cursor-pointer items-center justify-between rounded-2xl border border-[#7E1025]/15 bg-[#FAF7F8] px-4 py-3 text-xs font-bold text-[#1A1013]"
+                  >
+                    <span>{toggle.label}</span>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(notificationSettings[toggle.key])}
+                      onChange={(e) =>
+                        setNotificationSettings((s) => ({
+                          ...s,
+                          [toggle.key]: e.target.checked,
+                        }))
+                      }
+                      className="h-4 w-4 accent-[#7E1025]"
+                    />
+                  </label>
+                ))}
+              </div>
+
+              <div className="rounded-2xl border border-[#7E1025]/15 bg-[#FAF7F8] p-4 space-y-3">
+                <label className="flex cursor-pointer items-center justify-between text-xs font-bold uppercase tracking-wider text-[#1A1013]">
+                  <span>Use Approved WhatsApp Message Template</span>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(notificationSettings.whatsapp_use_template)}
+                    onChange={(e) =>
+                      setNotificationSettings((s) => ({
+                        ...s,
+                        whatsapp_use_template: e.target.checked,
+                      }))
+                    }
+                    className="h-4 w-4 accent-[#7E1025]"
+                  />
+                </label>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <input
+                    type="text"
+                    placeholder="Template Name (e.g. new_appointment_admin)"
+                    value={notificationSettings.whatsapp_template_name || ''}
+                    onChange={(e) =>
+                      setNotificationSettings((s) => ({
+                        ...s,
+                        whatsapp_template_name: e.target.value,
+                      }))
+                    }
+                    className="w-full rounded-xl border border-[#7E1025]/20 bg-white px-3.5 py-2 text-xs outline-none focus:border-[#7E1025]"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Language Code (e.g. en_US)"
+                    value={notificationSettings.whatsapp_template_lang || ''}
+                    onChange={(e) =>
+                      setNotificationSettings((s) => ({
+                        ...s,
+                        whatsapp_template_lang: e.target.value,
+                      }))
+                    }
+                    className="w-full rounded-xl border border-[#7E1025]/20 bg-white px-3.5 py-2 text-xs outline-none focus:border-[#7E1025]"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={savingSettings}
+                className="btn-gold inline-flex items-center gap-2 rounded-full px-6 py-3 text-xs font-bold uppercase tracking-[0.16em] disabled:opacity-60"
+              >
+                {savingSettings && <Loader2 className="h-4 w-4 animate-spin" />}
+                Save Notification Settings
+              </button>
+            </form>
+
+            {/* Secure Backend .env Status */}
+            <div className="h-fit space-y-4 rounded-3xl border border-[#7E1025]/15 bg-white p-6 lg:col-span-4">
+              <h3 className="font-display text-lg font-bold uppercase text-[#1A1013]">
+                Backend Credential Status
+              </h3>
+              <p className="text-xs leading-relaxed text-[#5B4B50]">
+                Sensitive tokens and SMTP credentials are stored securely in backend environment variables and never exposed to the frontend.
+              </p>
+
+              <div className="space-y-2.5 text-xs">
+                {[
+                  { key: 'whatsapp_token_configured', label: 'WhatsApp Access Token' },
+                  { key: 'whatsapp_phone_id_configured', label: 'WhatsApp Phone Number ID' },
+                  { key: 'whatsapp_business_account_configured', label: 'WhatsApp Business Account ID' },
+                  { key: 'mail_configured', label: 'SMTP Mail Server' },
+                  { key: 'reverb_configured', label: 'Laravel Reverb Broadcasting' },
+                ].map((item) => {
+                  const ok = Boolean(envStatus[item.key]);
+                  return (
+                    <div
+                      key={item.key}
+                      className="flex items-center justify-between rounded-xl border border-[#7E1025]/10 bg-[#FAF7F8] px-3.5 py-2.5"
+                    >
+                      <span className="font-semibold text-[#1A1013]">{item.label}</span>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
+                          ok
+                            ? 'bg-emerald-500/15 text-emerald-700'
+                            : 'bg-amber-500/15 text-amber-700'
+                        }`}
+                      >
+                        {ok ? 'Configured' : 'Missing .env'}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         )}
 

@@ -3,14 +3,20 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\SendAppointmentEmailJob;
+use App\Jobs\SendAppointmentWhatsAppJob;
 use App\Models\Appointment;
 use App\Models\Barber;
 use App\Models\SalonSetting;
 use App\Models\Service;
+use App\Models\User;
+use App\Notifications\NewAppointmentNotification;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -142,6 +148,8 @@ class AppointmentController extends Controller
 
             $appointment->load(['service', 'barber']);
 
+            $this->dispatchBookingNotifications($appointment);
+
             return response()->json([
                 'message' => $autoApprove
                     ? 'Your appointment has been automatically confirmed.'
@@ -152,6 +160,32 @@ class AppointmentController extends Controller
             return response()->json([
                 'message' => 'Unable to process your reservation right now. Please try again.',
             ], 500);
+        }
+    }
+
+    private function dispatchBookingNotifications(Appointment $appointment): void
+    {
+        try {
+            $settings = SalonSetting::getNotificationSettings();
+
+            if (! empty($settings['notify_dashboard_enabled'])) {
+                $admins = User::query()->where('is_admin', true)->get();
+                if ($admins->isNotEmpty()) {
+                    Notification::send($admins, new NewAppointmentNotification($appointment));
+                }
+            }
+
+            if (! empty($settings['notify_email_enabled'])) {
+                SendAppointmentEmailJob::dispatch($appointment->id);
+            }
+
+            if (! empty($settings['notify_whatsapp_enabled'])) {
+                SendAppointmentWhatsAppJob::dispatch($appointment->id);
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Failed to dispatch booking notifications: ' . $e->getMessage(), [
+                'appointment_id' => $appointment->id,
+            ]);
         }
     }
 }

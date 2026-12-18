@@ -78,6 +78,7 @@ export default function BookingSection({
   const [formError, setFormError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
   const [confirmedBooking, setConfirmedBooking] = useState(null);
+  const [showSuccessScreen, setShowSuccessScreen] = useState(false);
   const sectionRef = useRef(null);
   useScrollReveal(sectionRef, '.book-reveal');
 
@@ -157,6 +158,7 @@ export default function BookingSection({
       });
 
       setConfirmedBooking(res.data.data);
+      setShowSuccessScreen(true);
       setCustomerName('');
       setCustomerPhone('');
       setNotes('');
@@ -210,7 +212,7 @@ export default function BookingSection({
         <div className="mt-14 grid gap-8 lg:grid-cols-12">
           {/* Booking Form */}
           <div className="book-reveal glass-panel min-w-0 rounded-3xl p-5 sm:p-9 lg:col-span-8">
-            {confirmedBooking ? (
+            {showSuccessScreen && confirmedBooking ? (
               <div className="py-6 text-center transition-all duration-300 ease-out">
                 <div className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-emerald-500/35 bg-emerald-50 text-emerald-600 shadow-sm">
                   <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400/25" />
@@ -277,7 +279,12 @@ export default function BookingSection({
                   <button
                     type="button"
                     onClick={() => {
-                      setConfirmedBooking(null);
+                      setShowSuccessScreen(false);
+                      setCustomerName('');
+                      setCustomerPhone('');
+                      setNotes('');
+                      setSelectedTime('');
+                      setFieldErrors({});
                       setFormError('');
                       loadAvailability();
                     }}
@@ -504,7 +511,7 @@ export default function BookingSection({
                 Your Session
               </h3>
 
-              {confirmedBooking ? (
+              {showSuccessScreen && confirmedBooking ? (
                 <div className="mt-7 space-y-5 border-t border-[#7E1025]/15 pt-6">
                   <div className="flex items-start gap-3.5">
                     <div className="glass-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#7E1025]">

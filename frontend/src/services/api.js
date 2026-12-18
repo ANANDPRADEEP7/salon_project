@@ -81,6 +81,9 @@ export const adminApi = {
 
   getAppointments: (status) =>
     api.get('/admin/appointments', { params: status ? { status } : {} }),
+  getAppointmentReports: (params) => api.get('/admin/reports/appointments', { params }),
+  downloadAppointmentReportPdf: (params) =>
+    api.get('/admin/reports/appointments/pdf', { params, responseType: 'blob' }),
   updateAppointmentStatus: (id, status) =>
     api.patch(`/admin/appointments/${id}/status`, { status }),
   deleteAppointment: (id) => api.delete(`/admin/appointments/${id}`),

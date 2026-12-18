@@ -40,6 +40,8 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
     Route::delete('/barbers/{barber}', [AdminController::class, 'deleteBarber']);
 
     Route::get('/appointments', [AdminController::class, 'appointments']);
+    Route::get('/reports/appointments', [AdminController::class, 'appointmentReports']);
+    Route::get('/reports/appointments/pdf', [AdminController::class, 'downloadAppointmentReportPdf']);
     Route::post('/appointments/approve-pending', [AdminController::class, 'approvePendingAppointments']);
     Route::patch('/appointments/{appointment}/status', [AdminController::class, 'updateAppointmentStatus']);
     Route::delete('/appointments/{appointment}', [AdminController::class, 'deleteAppointment']);

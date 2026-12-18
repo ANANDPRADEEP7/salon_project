@@ -9,8 +9,11 @@ use App\Models\ContactMessage;
 use App\Models\GalleryImage;
 use App\Models\SalonSetting;
 use App\Models\Service;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -359,6 +362,129 @@ class AdminController extends Controller
         $contactMessage->delete();
 
         return response()->json(['message' => 'Message deleted.']);
+    }
+
+    public function appointmentReports(Request $request): JsonResponse
+    {
+        $report = $this->buildAppointmentReportData($request);
+
+        return response()->json([
+            'data' => [
+                'period' => $report['period'],
+                'period_label' => $report['periodLabel'],
+                'start_date' => $report['startDate'],
+                'end_date' => $report['endDate'],
+                'summary' => $report['summary'],
+                'appointments' => $report['appointments'],
+            ],
+        ]);
+    }
+
+    public function downloadAppointmentReportPdf(Request $request): Response
+    {
+        $report = $this->buildAppointmentReportData($request);
+
+        $logoPath = public_path('images/maraas-logo.jpg');
+        $logoDataUri = '';
+        if (is_file($logoPath)) {
+            $logoDataUri = 'data:image/jpeg;base64,' . base64_encode((string) file_get_contents($logoPath));
+        }
+
+        $pdf = Pdf::loadView('reports.appointments-pdf', [
+            'brandName' => config('app.name', 'MARAAS MEN SALON'),
+            'logoDataUri' => $logoDataUri,
+            'periodLabel' => $report['periodLabel'],
+            'generatedAt' => now()->format('d M Y, h:i A'),
+            'summary' => $report['summary'],
+            'appointments' => $report['appointments'],
+        ])->setPaper('a4', 'portrait');
+
+        return $pdf->download('maraas-appointments-' . $report['filenameSlug'] . '.pdf');
+    }
+
+    private function buildAppointmentReportData(Request $request): array
+    {
+        $validated = $request->validate([
+            'period' => ['nullable', Rule::in(['daily', 'weekly', 'monthly'])],
+            'date' => ['nullable', 'date'],
+            'week' => ['nullable', 'string', 'max:20'],
+            'month' => ['nullable', 'date_format:Y-m'],
+        ]);
+
+        $period = $validated['period'] ?? 'daily';
+
+        if ($period === 'weekly') {
+            $weekParam = $validated['week'] ?? '';
+            if (is_string($weekParam) && preg_match('/^(\d{4})-W(\d{2})$/', $weekParam, $matches)) {
+                $anchor = Carbon::now()->setISODate((int) $matches[1], (int) $matches[2]);
+            } elseif (!empty($validated['date'])) {
+                $anchor = Carbon::parse($validated['date']);
+            } else {
+                $anchor = Carbon::now();
+            }
+            $start = $anchor->copy()->startOfWeek(Carbon::MONDAY);
+            $end = $anchor->copy()->endOfWeek(Carbon::SUNDAY);
+            $periodLabel = 'Weekly Report — ' . $start->format('d M Y') . ' to ' . $end->format('d M Y');
+            $filenameSlug = 'weekly-' . $start->format('Y-m-d') . '-to-' . $end->format('Y-m-d');
+        } elseif ($period === 'monthly') {
+            $monthParam = $validated['month'] ?? now()->format('Y-m');
+            $anchor = Carbon::createFromFormat('Y-m', $monthParam)->startOfMonth();
+            $start = $anchor->copy()->startOfMonth();
+            $end = $anchor->copy()->endOfMonth();
+            $periodLabel = 'Monthly Report — ' . $anchor->format('F Y');
+            $filenameSlug = 'monthly-' . $anchor->format('Y-m');
+        } else {
+            $anchor = Carbon::parse($validated['date'] ?? now()->toDateString());
+            $start = $anchor->copy();
+            $end = $anchor->copy();
+            $periodLabel = 'Daily Report — ' . $anchor->format('d M Y');
+            $filenameSlug = 'daily-' . $anchor->format('Y-m-d');
+        }
+
+        $records = Appointment::query()
+            ->with('service')
+            ->whereBetween('appointment_date', [$start->toDateString(), $end->toDateString()])
+            ->orderBy('appointment_date')
+            ->orderBy('appointment_time')
+            ->get();
+
+        $totalAppointments = $records->count();
+        $completedAppointments = $records->where('status', 'completed')->count();
+        $pendingAppointments = $records->where('status', 'pending')->count();
+        $confirmedAppointments = $records->where('status', 'confirmed')->count();
+        $cancelledAppointments = $records->whereIn('status', ['cancelled', 'rejected'])->count();
+        $totalRevenue = (float) $records
+            ->whereIn('status', ['confirmed', 'completed'])
+            ->sum(fn (Appointment $apt) => (float) ($apt->service?->price ?? 0));
+
+        $appointments = $records->map(fn (Appointment $apt) => [
+            'id' => $apt->id,
+            'reference_code' => $apt->reference_code,
+            'customer_name' => $apt->customer_name,
+            'customer_phone' => $apt->customer_phone,
+            'service_name' => $apt->service?->name ?? 'N/A',
+            'service_price' => (float) ($apt->service?->price ?? 0),
+            'appointment_date' => $apt->appointment_date?->format('Y-m-d') ?? (string) $apt->appointment_date,
+            'appointment_time' => $apt->appointment_time,
+            'status' => $apt->status,
+        ])->values()->all();
+
+        return [
+            'period' => $period,
+            'periodLabel' => $periodLabel,
+            'filenameSlug' => $filenameSlug,
+            'startDate' => $start->toDateString(),
+            'endDate' => $end->toDateString(),
+            'summary' => [
+                'total_appointments' => $totalAppointments,
+                'completed_appointments' => $completedAppointments,
+                'pending_appointments' => $pendingAppointments,
+                'confirmed_appointments' => $confirmedAppointments,
+                'cancelled_appointments' => $cancelledAppointments,
+                'total_revenue' => round($totalRevenue, 2),
+            ],
+            'appointments' => $appointments,
+        ];
     }
 }
 

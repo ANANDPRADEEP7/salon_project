@@ -2,7 +2,9 @@ import {
   CalendarCheck,
   Check,
   Clock,
+  Download,
   ExternalLink,
+  FileText,
   Image as ImageIcon,
   IndianRupee,
   LayoutDashboard,
@@ -23,9 +25,33 @@ import { adminApi } from '../services/api';
 const TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'appointments', label: 'Appointments', icon: CalendarCheck },
+  { id: 'reports', label: 'Reports', icon: FileText },
   { id: 'services', label: 'Services & Prices', icon: Scissors },
   { id: 'gallery', label: 'Gallery', icon: ImageIcon },
 ];
+
+function getTodayDateString() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function getCurrentIsoWeekString() {
+  const now = new Date();
+  const tmp = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+  const dayNum = tmp.getUTCDay() || 7;
+  tmp.setUTCDate(tmp.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(tmp.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil(((tmp - yearStart) / 86400000 + 1) / 7);
+  return `${tmp.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+}
+
+function getCurrentMonthString() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+}
 
 const STATUS_BADGE = {
   pending: 'bg-amber-500/15 text-amber-700 border-amber-500/30',
@@ -50,6 +76,16 @@ export default function AdminDashboardPage() {
   const [appointmentFilter, setAppointmentFilter] = useState('');
   const [services, setServices] = useState([]);
   const [gallery, setGallery] = useState([]);
+
+  // Appointment Reports state
+  const [reportPeriod, setReportPeriod] = useState('daily');
+  const [reportDate, setReportDate] = useState(getTodayDateString);
+  const [reportWeek, setReportWeek] = useState(getCurrentIsoWeekString);
+  const [reportMonth, setReportMonth] = useState(getCurrentMonthString);
+  const [reportData, setReportData] = useState(null);
+  const [reportLoading, setReportLoading] = useState(false);
+  const [reportError, setReportError] = useState('');
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
 
   // Quick Price / Add Forms
   const [newService, setNewService] = useState({
@@ -106,6 +142,63 @@ export default function AdminDashboardPage() {
       }
     }
   }, [appointmentFilter, navigate]);
+
+  const loadReportData = useCallback(async () => {
+    setReportLoading(true);
+    setReportError('');
+    try {
+      const params = { period: reportPeriod };
+      if (reportPeriod === 'daily') params.date = reportDate;
+      if (reportPeriod === 'weekly') params.week = reportWeek;
+      if (reportPeriod === 'monthly') params.month = reportMonth;
+
+      const res = await adminApi.getAppointmentReports(params);
+      setReportData(res.data?.data || null);
+    } catch (err) {
+      setReportError(err.response?.data?.message || 'Failed to load appointment report.');
+    } finally {
+      setReportLoading(false);
+    }
+  }, [reportPeriod, reportDate, reportWeek, reportMonth]);
+
+  useEffect(() => {
+    if (!authChecking && activeTab === 'reports') {
+      loadReportData();
+    }
+  }, [authChecking, activeTab, loadReportData]);
+
+  const handleDownloadReportPdf = async () => {
+    setDownloadingPdf(true);
+    setReportError('');
+    try {
+      const params = { period: reportPeriod };
+      if (reportPeriod === 'daily') params.date = reportDate;
+      if (reportPeriod === 'weekly') params.week = reportWeek;
+      if (reportPeriod === 'monthly') params.month = reportMonth;
+
+      const res = await adminApi.downloadAppointmentReportPdf(params);
+      const blob = new Blob([res.data], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      const suffix =
+        reportPeriod === 'daily'
+          ? `daily-${reportDate}`
+          : reportPeriod === 'weekly'
+            ? `weekly-${reportWeek}`
+            : `monthly-${reportMonth}`;
+      link.download = `maraas-appointments-${suffix}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      notify('Appointment report PDF downloaded.');
+    } catch (err) {
+      setReportError(err.response?.data?.message || 'Failed to download PDF report.');
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -841,6 +934,229 @@ export default function AdminDashboardPage() {
                 )}
               </button>
             </form>
+          </div>
+        )}
+
+        {/* REPORTS TAB */}
+        {activeTab === 'reports' && (
+          <div className="space-y-6">
+            <div className="flex flex-col justify-between gap-4 rounded-3xl border border-[#7E1025]/15 bg-white p-6 lg:flex-row lg:items-end">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.26em] text-[#7E1025]">
+                  Analytics &amp; Export
+                </p>
+                <h2 className="mt-1 font-display text-2xl font-black uppercase text-[#1A1013]">
+                  Appointment Reports
+                </h2>
+                {reportData?.period_label && (
+                  <p className="mt-1 text-xs font-semibold text-[#5B4B50]">
+                    Showing: <span className="text-[#7E1025]">{reportData.period_label}</span>
+                  </p>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-end gap-3">
+                {/* Period Switcher */}
+                <div className="flex rounded-full border border-[#7E1025]/20 bg-[#FAF7F8] p-1">
+                  {['daily', 'weekly', 'monthly'].map((period) => (
+                    <button
+                      key={period}
+                      type="button"
+                      onClick={() => setReportPeriod(period)}
+                      className={`rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-wider transition-all ${
+                        reportPeriod === period
+                          ? 'bg-[#7E1025] text-white shadow-sm'
+                          : 'text-[#5B4B50] hover:text-[#1A1013]'
+                      }`}
+                    >
+                      {period}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Date / Week / Month Picker */}
+                {reportPeriod === 'daily' && (
+                  <div>
+                    <label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#5B4B50]">
+                      Select Date
+                    </label>
+                    <input
+                      type="date"
+                      value={reportDate}
+                      onChange={(e) => setReportDate(e.target.value)}
+                      className="rounded-xl border border-[#7E1025]/20 bg-[#FAF7F8] px-3.5 py-2 text-xs font-semibold text-[#1A1013] outline-none focus:border-[#7E1025]"
+                    />
+                  </div>
+                )}
+
+                {reportPeriod === 'weekly' && (
+                  <div>
+                    <label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#5B4B50]">
+                      Select Week
+                    </label>
+                    <input
+                      type="week"
+                      value={reportWeek}
+                      onChange={(e) => setReportWeek(e.target.value)}
+                      className="rounded-xl border border-[#7E1025]/20 bg-[#FAF7F8] px-3.5 py-2 text-xs font-semibold text-[#1A1013] outline-none focus:border-[#7E1025]"
+                    />
+                  </div>
+                )}
+
+                {reportPeriod === 'monthly' && (
+                  <div>
+                    <label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#5B4B50]">
+                      Select Month
+                    </label>
+                    <input
+                      type="month"
+                      value={reportMonth}
+                      onChange={(e) => setReportMonth(e.target.value)}
+                      className="rounded-xl border border-[#7E1025]/20 bg-[#FAF7F8] px-3.5 py-2 text-xs font-semibold text-[#1A1013] outline-none focus:border-[#7E1025]"
+                    />
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={handleDownloadReportPdf}
+                  disabled={downloadingPdf || reportLoading}
+                  className="btn-gold inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-wider disabled:opacity-60"
+                >
+                  {downloadingPdf ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Download className="h-4 w-4" />
+                  )}
+                  {downloadingPdf ? 'Generating PDF...' : 'Download PDF'}
+                </button>
+              </div>
+            </div>
+
+            {reportError && (
+              <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
+                {reportError}
+              </div>
+            )}
+
+            {/* Summary Cards */}
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+              <div className="rounded-3xl border border-[#7E1025]/15 bg-white p-5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#5B4B50]">
+                  Total Appointments
+                </p>
+                <p className="mt-2 font-display text-3xl font-black text-[#1A1013]">
+                  {reportLoading ? '—' : (reportData?.summary?.total_appointments ?? 0)}
+                </p>
+              </div>
+
+              <div className="rounded-3xl border border-[#7E1025]/15 bg-white p-5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#5B4B50]">
+                  Completed
+                </p>
+                <p className="mt-2 font-display text-3xl font-black text-sky-700">
+                  {reportLoading ? '—' : (reportData?.summary?.completed_appointments ?? 0)}
+                </p>
+              </div>
+
+              <div className="rounded-3xl border border-[#7E1025]/15 bg-white p-5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#5B4B50]">
+                  Pending
+                </p>
+                <p className="mt-2 font-display text-3xl font-black text-amber-700">
+                  {reportLoading ? '—' : (reportData?.summary?.pending_appointments ?? 0)}
+                </p>
+              </div>
+
+              <div className="rounded-3xl border border-[#7E1025]/15 bg-white p-5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#5B4B50]">
+                  Cancelled
+                </p>
+                <p className="mt-2 font-display text-3xl font-black text-red-700">
+                  {reportLoading ? '—' : (reportData?.summary?.cancelled_appointments ?? 0)}
+                </p>
+              </div>
+
+              <div className="rounded-3xl border border-[#7E1025]/25 bg-gradient-to-br from-[#7E1025] to-[#5C0A1A] p-5 text-white">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-white/80">
+                  Total Revenue
+                </p>
+                <p className="mt-2 font-display text-3xl font-black">
+                  {reportLoading
+                    ? '—'
+                    : `₹${Number(reportData?.summary?.total_revenue ?? 0).toLocaleString('en-IN')}`}
+                </p>
+              </div>
+            </div>
+
+            {/* Appointment Details Table */}
+            <div className="overflow-hidden rounded-3xl border border-[#7E1025]/15 bg-white">
+              <div className="flex items-center justify-between border-b border-[#7E1025]/10 px-6 py-4">
+                <h3 className="font-display text-base font-bold uppercase text-[#1A1013]">
+                  Appointment Details
+                </h3>
+                <span className="text-xs font-semibold text-[#5B4B50]">
+                  {reportData?.appointments?.length ?? 0} records
+                </span>
+              </div>
+
+              {reportLoading ? (
+                <div className="flex items-center justify-center gap-2 py-12 text-sm text-[#5B4B50]">
+                  <Loader2 className="h-5 w-5 animate-spin text-[#7E1025]" />
+                  Loading appointment report...
+                </div>
+              ) : (reportData?.appointments?.length ?? 0) === 0 ? (
+                <div className="px-6 py-12 text-center text-sm text-[#5B4B50]">
+                  No appointments found for the selected reporting period.
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[780px] text-left text-sm">
+                    <thead className="border-b border-[#7E1025]/15 bg-[#FAF7F8] text-[11px] font-bold uppercase tracking-wider text-[#7E1025]">
+                      <tr>
+                        <th className="px-5 py-3.5">Appointment ID</th>
+                        <th className="px-5 py-3.5">Customer Name</th>
+                        <th className="px-5 py-3.5">Phone Number</th>
+                        <th className="px-5 py-3.5">Service Name</th>
+                        <th className="px-5 py-3.5">Date</th>
+                        <th className="px-5 py-3.5">Time</th>
+                        <th className="px-5 py-3.5 text-right">Service Price</th>
+                        <th className="px-5 py-3.5">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#7E1025]/10">
+                      {reportData.appointments.map((apt) => (
+                        <tr key={apt.id} className="transition-colors hover:bg-[#FAF7F8]/70">
+                          <td className="px-5 py-3.5 font-mono text-xs font-bold text-[#7E1025]">
+                            #{apt.id}
+                          </td>
+                          <td className="px-5 py-3.5 font-semibold text-[#1A1013]">
+                            {apt.customer_name}
+                          </td>
+                          <td className="px-5 py-3.5 text-[#5B4B50]">{apt.customer_phone}</td>
+                          <td className="px-5 py-3.5 text-[#1A1013]">{apt.service_name}</td>
+                          <td className="px-5 py-3.5 text-[#5B4B50]">{apt.appointment_date}</td>
+                          <td className="px-5 py-3.5 text-[#5B4B50]">{apt.appointment_time}</td>
+                          <td className="px-5 py-3.5 text-right font-bold text-[#1A1013]">
+                            ₹{Number(apt.service_price).toLocaleString('en-IN')}
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <span
+                              className={`inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                                STATUS_BADGE[apt.status] ||
+                                'border-zinc-300 bg-zinc-100 text-zinc-700'
+                              }`}
+                            >
+                              {apt.status}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
           </div>
         )}
 

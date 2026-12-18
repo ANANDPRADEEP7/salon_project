@@ -11,6 +11,7 @@ use App\Models\SalonSetting;
 use App\Models\Service;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -102,14 +103,20 @@ class AdminController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'description' => ['required', 'string', 'max:1000'],
-            'price' => ['required', 'numeric', 'min:1', 'max:9999'],
+            'price' => ['required', 'numeric', 'min:1', 'max:999999'],
             'duration_minutes' => ['required', 'integer', 'min:10', 'max:300'],
-            'image_url' => ['required', 'string', 'max:500'],
+            'image' => ['required_without:image_url', 'nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:5120'],
+            'image_url' => ['required_without:image', 'nullable', 'string', 'max:500'],
             'category' => ['nullable', 'string', 'max:80'],
             'is_featured' => ['boolean'],
             'is_active' => ['boolean'],
             'sort_order' => ['integer', 'min:0'],
         ]);
+
+        if ($request->hasFile('image')) {
+            $validated['image_url'] = $this->storeUploadedImage($request, 'services');
+        }
+        unset($validated['image']);
 
         $slugBase = Str::slug($validated['name']);
         $slug = $slugBase;
@@ -135,8 +142,9 @@ class AdminController extends Controller
         $validated = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:120'],
             'description' => ['sometimes', 'required', 'string', 'max:1000'],
-            'price' => ['sometimes', 'required', 'numeric', 'min:1', 'max:9999'],
+            'price' => ['sometimes', 'required', 'numeric', 'min:1', 'max:999999'],
             'duration_minutes' => ['sometimes', 'required', 'integer', 'min:10', 'max:300'],
+            'image' => ['sometimes', 'nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:5120'],
             'image_url' => ['sometimes', 'required', 'string', 'max:500'],
             'category' => ['sometimes', 'nullable', 'string', 'max:80'],
             'is_featured' => ['sometimes', 'boolean'],
@@ -144,13 +152,40 @@ class AdminController extends Controller
             'sort_order' => ['sometimes', 'integer', 'min:0'],
         ]);
 
+        if ($request->hasFile('image')) {
+            $this->deleteStoredImageIfLocal($service->image_url);
+            $validated['image_url'] = $this->storeUploadedImage($request, 'services');
+        }
+        unset($validated['image']);
+
         $service->update($validated);
 
         return response()->json(['data' => $service->fresh(), 'message' => 'Service updated.']);
     }
 
+    private function storeUploadedImage(Request $request, string $directory): string
+    {
+        $path = $request->file('image')->store($directory, 'public');
+        return rtrim($request->getSchemeAndHttpHost(), '/') . '/storage/' . ltrim($path, '/');
+    }
+
+    private function deleteStoredImageIfLocal(?string $imageUrl): void
+    {
+        if (!$imageUrl) {
+            return;
+        }
+        $parsedPath = parse_url($imageUrl, PHP_URL_PATH);
+        if (is_string($parsedPath) && str_starts_with($parsedPath, '/storage/')) {
+            $relativePath = substr($parsedPath, strlen('/storage/'));
+            if ($relativePath !== '' && Storage::disk('public')->exists($relativePath)) {
+                Storage::disk('public')->delete($relativePath);
+            }
+        }
+    }
+
     public function deleteService(Service $service): JsonResponse
     {
+        $this->deleteStoredImageIfLocal($service->image_url);
         $service->delete();
 
         return response()->json(['message' => 'Service deleted.']);

@@ -21,6 +21,9 @@ api.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+  if (config.data instanceof FormData) {
+    delete config.headers['Content-Type'];
+  }
   return config;
 });
 
@@ -60,7 +63,15 @@ export const adminApi = {
 
   getServices: () => api.get('/admin/services'),
   createService: (payload) => api.post('/admin/services', payload),
-  updateService: (id, payload) => api.put(`/admin/services/${id}`, payload),
+  updateService: (id, payload) => {
+    if (payload instanceof FormData) {
+      if (!payload.has('_method')) {
+        payload.append('_method', 'PUT');
+      }
+      return api.post(`/admin/services/${id}`, payload);
+    }
+    return api.put(`/admin/services/${id}`, payload);
+  },
   deleteService: (id) => api.delete(`/admin/services/${id}`),
 
   getBarbers: () => api.get('/admin/barbers'),

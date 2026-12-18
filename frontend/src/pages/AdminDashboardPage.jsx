@@ -11,9 +11,10 @@ import {
   Plus,
   Scissors,
   Trash2,
+  Upload,
   X,
 } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import BrandCrest from '../components/common/BrandCrest';
 import { BRAND } from '../config/brand';
@@ -56,9 +57,15 @@ export default function AdminDashboardPage() {
     description: '',
     price: '60',
     duration_minutes: '45',
-    image_url: '/images/services/classic-haircut.jpg',
     category: 'Haircut',
   });
+  const [newServiceImage, setNewServiceImage] = useState(null);
+  const [newServicePreview, setNewServicePreview] = useState('');
+  const [creatingService, setCreatingService] = useState(false);
+  const [serviceFormError, setServiceFormError] = useState('');
+  const [uploadingServiceId, setUploadingServiceId] = useState(null);
+  const [servicePreviewDrafts, setServicePreviewDrafts] = useState({});
+  const newServiceFileRef = useRef(null);
   const [newGallery, setNewGallery] = useState({
     title: '',
     category: 'Salon Interior',
@@ -176,24 +183,123 @@ export default function AdminDashboardPage() {
     await loadAllData();
   };
 
+  useEffect(() => {
+    return () => {
+      if (newServicePreview) {
+        URL.revokeObjectURL(newServicePreview);
+      }
+    };
+  }, [newServicePreview]);
+
+  const handleSelectNewServiceImage = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setServiceFormError('Please select a valid image file (JPG, PNG, WEBP, or AVIF).');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setServiceFormError('Image size must be 5 MB or less.');
+      return;
+    }
+    setServiceFormError('');
+    if (newServicePreview) {
+      URL.revokeObjectURL(newServicePreview);
+    }
+    setNewServiceImage(file);
+    setNewServicePreview(URL.createObjectURL(file));
+  };
+
+  const handleClearNewServiceImage = () => {
+    if (newServicePreview) {
+      URL.revokeObjectURL(newServicePreview);
+    }
+    setNewServiceImage(null);
+    setNewServicePreview('');
+    if (newServiceFileRef.current) {
+      newServiceFileRef.current.value = '';
+    }
+  };
+
   const handleCreateService = async (e) => {
     e.preventDefault();
     if (!newService.name.trim() || !newService.description.trim()) return;
-    await adminApi.createService({
-      ...newService,
-      price: Number(newService.price),
-      duration_minutes: Number(newService.duration_minutes),
-    });
-    setNewService({
-      name: '',
-      description: '',
-      price: '60',
-      duration_minutes: '45',
-      image_url: '/images/services/classic-haircut.jpg',
-      category: 'Haircut',
-    });
-    notify('New service created.');
-    await loadAllData();
+    if (!newServiceImage) {
+      setServiceFormError('Please upload a service image from your device.');
+      return;
+    }
+
+    setServiceFormError('');
+    setCreatingService(true);
+    try {
+      const formData = new FormData();
+      formData.append('name', newService.name.trim());
+      formData.append('description', newService.description.trim());
+      formData.append('price', String(Number(newService.price)));
+      formData.append('duration_minutes', String(Number(newService.duration_minutes)));
+      formData.append('category', newService.category.trim() || 'Grooming');
+      formData.append('image', newServiceImage);
+
+      await adminApi.createService(formData);
+      setNewService({
+        name: '',
+        description: '',
+        price: '60',
+        duration_minutes: '45',
+        category: 'Haircut',
+      });
+      handleClearNewServiceImage();
+      notify('New service created.');
+      await loadAllData();
+    } catch (err) {
+      const msg =
+        err.response?.data?.message ||
+        Object.values(err.response?.data?.errors || {})[0]?.[0] ||
+        'Failed to create service. Please try again.';
+      setServiceFormError(msg);
+    } finally {
+      setCreatingService(false);
+    }
+  };
+
+  const handleUpdateServiceImage = async (service, e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      notify('Please select a valid image file.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      notify('Image size must be 5 MB or less.');
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(file);
+    setServicePreviewDrafts((prev) => ({ ...prev, [service.id]: previewUrl }));
+    setUploadingServiceId(service.id);
+
+    try {
+      const formData = new FormData();
+      formData.append('image', file);
+      await adminApi.updateService(service.id, formData);
+      notify(`Updated image for ${service.name}.`);
+      await loadAllData();
+    } catch (err) {
+      const msg =
+        err.response?.data?.message ||
+        Object.values(err.response?.data?.errors || {})[0]?.[0] ||
+        'Failed to upload image.';
+      notify(msg);
+    } finally {
+      setUploadingServiceId(null);
+      setServicePreviewDrafts((prev) => {
+        const next = { ...prev };
+        delete next[service.id];
+        return next;
+      });
+      URL.revokeObjectURL(previewUrl);
+    }
   };
 
   const handleDeleteService = async (id) => {
@@ -542,11 +648,18 @@ export default function AdminDashboardPage() {
                   className="flex flex-col justify-between gap-4 rounded-3xl border border-[#7E1025]/15 bg-white p-5 sm:flex-row sm:items-center"
                 >
                   <div className="flex items-center gap-4">
-                    <img
-                      src={svc.image_url}
-                      alt={svc.name}
-                      className="h-16 w-16 rounded-2xl object-cover"
-                    />
+                    <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-[#7E1025]/15 bg-[#FAF7F8]">
+                      <img
+                        src={servicePreviewDrafts[svc.id] || svc.image_url}
+                        alt={svc.name}
+                        className="h-full w-full object-cover"
+                      />
+                      {uploadingServiceId === svc.id && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/45 text-white">
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        </div>
+                      )}
+                    </div>
                     <div>
                       <h3 className="font-display text-base font-bold uppercase">{svc.name}</h3>
                       <p className="text-xs text-[#5B4B50]">
@@ -555,6 +668,17 @@ export default function AdminDashboardPage() {
                           {svc.is_active ? 'Active' : 'Hidden'}
                         </span>
                       </p>
+                      <label className="mt-1.5 inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-[#7E1025] transition-colors hover:text-[#5C0A1A]">
+                        <Upload className="h-3 w-3" />
+                        <span>{uploadingServiceId === svc.id ? 'Uploading...' : 'Change Image'}</span>
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp,image/avif"
+                          disabled={uploadingServiceId === svc.id}
+                          onChange={(e) => handleUpdateServiceImage(svc, e)}
+                          className="sr-only"
+                        />
+                      </label>
                     </div>
                   </div>
 
@@ -641,14 +765,54 @@ export default function AdminDashboardPage() {
                 onChange={(e) => setNewService((s) => ({ ...s, category: e.target.value }))}
                 className="w-full rounded-xl border border-[#7E1025]/20 bg-[#FAF7F8] px-3.5 py-2.5 text-sm outline-none focus:border-[#7E1025]"
               />
-              <input
-                type="text"
-                required
-                placeholder="Image URL (/images/services/...)"
-                value={newService.image_url}
-                onChange={(e) => setNewService((s) => ({ ...s, image_url: e.target.value }))}
-                className="w-full rounded-xl border border-[#7E1025]/20 bg-[#FAF7F8] px-3.5 py-2.5 text-sm outline-none focus:border-[#7E1025]"
-              />
+              <div>
+                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#5B4B50]">
+                  Upload Image
+                </label>
+                {newServicePreview ? (
+                  <div className="relative overflow-hidden rounded-2xl border border-[#7E1025]/25 bg-[#FAF7F8]">
+                    <img
+                      src={newServicePreview}
+                      alt="Selected service preview"
+                      className="aspect-[4/3] w-full object-cover"
+                    />
+                    <div className="flex items-center justify-between gap-2 border-t border-[#7E1025]/15 bg-white/90 px-3 py-2 text-xs">
+                      <span className="truncate font-medium text-[#1A1013]">
+                        {newServiceImage?.name}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleClearNewServiceImage}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#7E1025]/20 px-2.5 py-1 text-[11px] font-semibold text-[#7E1025] hover:bg-[#7E1025]/10"
+                      >
+                        <X className="h-3 w-3" />
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#7E1025]/35 bg-[#FAF7F8] px-4 py-6 text-center transition-colors hover:border-[#7E1025] hover:bg-[#7E1025]/[0.03]">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#7E1025]/10 text-[#7E1025]">
+                      <Upload className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wider text-[#1A1013]">
+                        Choose Image from Device
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-[#5B4B50]">
+                        JPG, PNG, WEBP or AVIF (max 5 MB)
+                      </p>
+                    </div>
+                    <input
+                      ref={newServiceFileRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/avif"
+                      onChange={handleSelectNewServiceImage}
+                      className="sr-only"
+                    />
+                  </label>
+                )}
+              </div>
               <textarea
                 rows={3}
                 required
@@ -657,11 +821,24 @@ export default function AdminDashboardPage() {
                 onChange={(e) => setNewService((s) => ({ ...s, description: e.target.value }))}
                 className="w-full rounded-xl border border-[#7E1025]/20 bg-[#FAF7F8] px-3.5 py-2.5 text-sm outline-none focus:border-[#7E1025]"
               />
+              {serviceFormError && (
+                <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                  {serviceFormError}
+                </p>
+              )}
               <button
                 type="submit"
-                className="btn-gold w-full rounded-full py-3 text-xs font-bold uppercase tracking-[0.16em]"
+                disabled={creatingService}
+                className="btn-gold inline-flex w-full items-center justify-center gap-2 rounded-full py-3 text-xs font-bold uppercase tracking-[0.16em] disabled:opacity-60"
               >
-                Create Service
+                {creatingService ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Uploading &amp; Creating...
+                  </>
+                ) : (
+                  'Create Service'
+                )}
               </button>
             </form>
           </div>

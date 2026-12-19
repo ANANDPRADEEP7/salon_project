@@ -157,15 +157,20 @@ export default function BookingSection({
         notes: notes.trim() || null,
       });
 
-      setConfirmedBooking(res.data.data);
-      setShowSuccessScreen(true);
-      setCustomerName('');
-      setCustomerPhone('');
-      setNotes('');
-      setSelectedTime('');
-      setFieldErrors({});
-      sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      loadAvailability();
+      const bookingData = res.data?.data ?? res.data;
+      if ((res.status === 200 || res.status === 201) && bookingData?.id) {
+        setConfirmedBooking(bookingData);
+        setShowSuccessScreen(true);
+        setCustomerName('');
+        setCustomerPhone('');
+        setNotes('');
+        setSelectedTime('');
+        setFieldErrors({});
+        sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        loadAvailability();
+      } else {
+        setFormError('Unexpected response from server. Please try again.');
+      }
     } catch (err) {
       if (err.response?.status === 409) {
         setFormError(
@@ -225,11 +230,18 @@ export default function BookingSection({
                   BOOKING SUCCESSFUL!
                 </h3>
                 <p className="mx-auto mt-2 max-w-md text-sm text-[#5B4B50]">
-                  Your appointment has been booked successfully.
+                  Your appointment has been confirmed successfully.
                 </p>
 
                 <div className="mx-auto mt-8 max-w-md rounded-2xl border border-[#7E1025]/15 bg-white/85 p-5 text-left text-sm shadow-sm backdrop-blur-md">
                   <div className="flex justify-between gap-4 border-b border-[#7E1025]/10 pb-3">
+                    <span className="text-[#5B4B50]">Booking ID</span>
+                    <span className="font-mono font-bold text-[#7E1025]">
+                      #{confirmedBooking.id}
+                      {confirmedBooking.reference_code ? ` (${confirmedBooking.reference_code})` : ''}
+                    </span>
+                  </div>
+                  <div className="flex justify-between gap-4 border-b border-[#7E1025]/10 py-3">
                     <span className="text-[#5B4B50]">Customer Name</span>
                     <span className="font-semibold text-[#1A1013]">
                       {confirmedBooking.customer_name}

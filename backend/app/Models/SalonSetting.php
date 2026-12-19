@@ -54,7 +54,7 @@ class SalonSetting extends Model
         return [
             'admin_notification_email' => static::getString('admin_notification_email', config('services.salon.admin_email')),
             'notify_dashboard_enabled' => static::getBool('notify_dashboard_enabled', true),
-            'notify_email_enabled' => static::getBool('notify_email_enabled', false),
+            'notify_email_enabled' => static::getBool('notify_email_enabled', true),
             'notify_sound_enabled' => static::getBool('notify_sound_enabled', true),
         ];
     }

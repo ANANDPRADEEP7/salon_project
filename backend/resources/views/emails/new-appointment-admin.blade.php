@@ -37,6 +37,10 @@
                     <td style="padding:10px 0; border-bottom:1px solid #EFE4E7; font-size:13px; font-weight:700; color:#1A1013;">{{ $appointment->customer_name }}</td>
                   </tr>
                   <tr>
+                    <td style="padding:10px 0; border-bottom:1px solid #EFE4E7; font-size:12px; color:#5B4B50;">Customer Email</td>
+                    <td style="padding:10px 0; border-bottom:1px solid #EFE4E7; font-size:13px; font-weight:600; color:#1A1013;">{{ $appointment->customer_email }}</td>
+                  </tr>
+                  <tr>
                     <td style="padding:10px 0; border-bottom:1px solid #EFE4E7; font-size:12px; color:#5B4B50;">Phone Number</td>
                     <td style="padding:10px 0; border-bottom:1px solid #EFE4E7; font-size:13px; font-weight:600; color:#1A1013;">{{ $appointment->customer_phone }}</td>
                   </tr>
@@ -44,8 +48,14 @@
                     <td style="padding:10px 0; border-bottom:1px solid #EFE4E7; font-size:12px; color:#5B4B50;">Selected Service</td>
                     <td style="padding:10px 0; border-bottom:1px solid #EFE4E7; font-size:13px; font-weight:700; color:#1A1013;">{{ $appointment->service?->name ?? 'N/A' }}</td>
                   </tr>
+                  @if (!empty($appointment->barber?->name))
+                    <tr>
+                      <td style="padding:10px 0; border-bottom:1px solid #EFE4E7; font-size:12px; color:#5B4B50;">Selected Barber</td>
+                      <td style="padding:10px 0; border-bottom:1px solid #EFE4E7; font-size:13px; font-weight:600; color:#1A1013;">{{ $appointment->barber->name }}</td>
+                    </tr>
+                  @endif
                   <tr>
-                    <td style="padding:10px 0; border-bottom:1px solid #EFE4E7; font-size:12px; color:#5B4B50;">Service Price</td>
+                    <td style="padding:10px 0; border-bottom:1px solid #EFE4E7; font-size:12px; color:#5B4B50;">Total Amount</td>
                     <td style="padding:10px 0; border-bottom:1px solid #EFE4E7; font-size:13px; font-weight:700; color:#7E1025;">&#8377;{{ number_format((float) ($appointment->service?->price ?? 0), 2) }}</td>
                   </tr>
                   <tr>

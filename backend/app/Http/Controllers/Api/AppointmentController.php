@@ -176,7 +176,7 @@ class AppointmentController extends Controller
             }
 
             if (! empty($settings['notify_email_enabled'])) {
-                SendAppointmentEmailJob::dispatch($appointment->id);
+                SendAppointmentEmailJob::dispatchAfterResponse($appointment->id);
             }
         } catch (\Throwable $e) {
             Log::warning('Failed to dispatch booking notifications: ' . $e->getMessage(), [

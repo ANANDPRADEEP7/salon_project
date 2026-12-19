@@ -36,7 +36,7 @@ return [
     ],
 
     'salon' => [
-        'admin_email' => env('SALON_ADMIN_EMAIL', env('MAIL_FROM_ADDRESS', 'concierge@maraasmen.com')),
+        'admin_email' => env('SALON_OWNER_EMAIL', env('SALON_ADMIN_EMAIL', env('MAIL_FROM_ADDRESS', 'groombymaraas@gmail.com'))),
         'frontend_url' => env('FRONTEND_URL', 'http://localhost:5173'),
     ],
 

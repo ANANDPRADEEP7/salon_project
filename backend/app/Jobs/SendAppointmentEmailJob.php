@@ -73,7 +73,7 @@ class SendAppointmentEmailJob implements ShouldQueue
                 'error_message' => null,
                 'sent_at' => now(),
                 'payload' => [
-                    'subject' => "New Booking #{$appointment->id}",
+                    'subject' => 'New Appointment Booking – MARAAS Men Salon',
                     'service' => $appointment->service?->name,
                 ],
             ]);
@@ -83,7 +83,10 @@ class SendAppointmentEmailJob implements ShouldQueue
                 'error_message' => $e->getMessage(),
             ]);
 
-            throw $e;
+            \Illuminate\Support\Facades\Log::error('Appointment email notification failed: ' . $e->getMessage(), [
+                'appointment_id' => $appointment->id,
+                'recipient' => $recipient,
+            ]);
         }
     }
 }

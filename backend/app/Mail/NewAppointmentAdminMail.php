@@ -20,7 +20,7 @@ class NewAppointmentAdminMail extends Mailable
 
     public function __construct(public Appointment $appointment)
     {
-        $this->appointment->loadMissing('service');
+        $this->appointment->loadMissing(['service', 'barber']);
         $this->formattedTime = Carbon::parse($this->appointment->appointment_time)->format('g:i A');
         $this->formattedDate = $this->appointment->appointment_date
             ? Carbon::parse($this->appointment->appointment_date)->format('d M Y')
@@ -30,10 +30,8 @@ class NewAppointmentAdminMail extends Mailable
 
     public function envelope(): Envelope
     {
-        $serviceName = $this->appointment->service?->name ?? 'Appointment';
-
         return new Envelope(
-            subject: "New Booking #{$this->appointment->id} ({$serviceName}) — " . config('app.name', 'MARAAS MEN SALON'),
+            subject: 'New Appointment Booking – MARAAS Men Salon',
         );
     }
 

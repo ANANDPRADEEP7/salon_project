@@ -230,7 +230,7 @@ export default function BookingSection({
                   BOOKING SUCCESSFUL!
                 </h3>
                 <p className="mx-auto mt-2 max-w-md text-sm text-[#5B4B50]">
-                  Your appointment has been confirmed successfully.
+                  Your appointment has been successfully booked. We look forward to seeing you!
                 </p>
 
                 <div className="mx-auto mt-8 max-w-md rounded-2xl border border-[#7E1025]/15 bg-white/85 p-5 text-left text-sm shadow-sm backdrop-blur-md">

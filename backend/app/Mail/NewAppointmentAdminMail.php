@@ -15,7 +15,9 @@ class NewAppointmentAdminMail extends Mailable
     use Queueable, SerializesModels;
 
     public string $formattedTime;
+
     public string $formattedDate;
+
     public string $adminDashboardUrl;
 
     public function __construct(public Appointment $appointment)
@@ -25,13 +27,13 @@ class NewAppointmentAdminMail extends Mailable
         $this->formattedDate = $this->appointment->appointment_date
             ? Carbon::parse($this->appointment->appointment_date)->format('d M Y')
             : (string) $this->appointment->appointment_date;
-        $this->adminDashboardUrl = rtrim((string) config('services.salon.frontend_url', 'http://localhost:5173'), '/') . '/admin';
+        $this->adminDashboardUrl = rtrim((string) config('services.salon.frontend_url', 'http://localhost:5173'), '/').'/admin';
     }
 
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'New Appointment Booking – MARAAS Men Salon',
+            subject: 'New Appointment Booking – Salon',
         );
     }
 
